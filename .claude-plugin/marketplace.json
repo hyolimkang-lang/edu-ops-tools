@@ -1,0 +1,13 @@
+{
+  "name": "edu-ops-tools",
+  "owner": { "name": "교육 운영팀" },
+  "metadata": { "description": "교육 운영 업무를 돕는 플러그인 모음" },
+  "plugins": [
+    {
+      "name": "instructor-dashboard",
+      "source": "./plugins/instructor-dashboard",
+      "description": "강사에게 전달할 일정·준비 사항·자료·링크·공지를 한 개의 주소로 모아 보여주는 강사 안내 대시보드를 대화로 만들고 업데이트합니다.",
+      "version": "0.2.0"
+    }
+  ]
+}
