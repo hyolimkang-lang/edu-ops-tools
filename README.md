@@ -44,7 +44,7 @@ Claude Code에서 아래 두 줄을 **한 줄씩 따로** 입력합니다. 각 �
 ## 운영자(배포하는 사람)를 위한 안내
 
 1. 이 폴더가 저장소의 맨 위 폴더입니다. 맨 위에 `.claude-plugin/marketplace.json` 이 있어야 합니다.
-2. 플러그인을 고쳤다면 `plugins/instructor-dashboard/.claude-plugin/plugin.json` 과 `.claude-plugin/marketplace.json` 의 `version` 을 **함께** 올려 주세요. 버전이 같으면 팀원에게 업데이트가 안 보일 수 있습니다.
+2. 플러그인을 고쳤다면 `plugins/instructor-dashboard/.claude-plugin/plugin.json` 의 `version` 을 **반드시 올려** 주세요. 버전은 이 한 곳에서만 관리합니다(`marketplace.json` 에는 적지 않음). 숫자가 같으면 새 내용을 올려도 팀원에게 배포되지 않습니다.
 3. 저장소가 비공개라면 팀원 계정에 해당 저장소 접근 권한이 있어야 합니다.
 4. 올리기 전에 내 컴퓨터에서 먼저 시험하려면:
 
