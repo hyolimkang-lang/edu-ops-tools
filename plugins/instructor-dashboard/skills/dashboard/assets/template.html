@@ -116,9 +116,6 @@ th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:10p
 td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td small{color:var(--muted);margin-left:4px}
-.prog{display:flex;align-items:center;gap:8px;font-weight:600}
-.donut{width:28px;height:28px;border-radius:50%;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--shell) 0);display:grid;place-items:center}
-.donut::after{content:"";width:16px;height:16px;border-radius:50%;background:#fff}
 .st{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
 .st.ok{background:var(--ok-bg);color:var(--ok)}
 .st.wip{background:var(--warn-bg);color:var(--warn)}
@@ -154,6 +151,12 @@ td small{color:var(--muted);margin-left:4px}
 .cu p{font-size:13px;color:#55556a;margin-top:4px;line-height:1.5}
 .cu-topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cu-topics span{background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:#55556a}
+.cu-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
+.cu-g{background:#fff;border-radius:12px;padding:12px 14px;min-width:0}
+.cu-g b{display:block;font-size:13.5px;margin-bottom:6px}
+.cu-g ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.cu-g li{font-size:13px;color:#55556a;line-height:1.5;overflow-wrap:anywhere}
+.cu-main{min-width:0}
 .pv-sep{width:1px;height:16px;background:#ffffff44;margin:0 4px}
 @media(max-width:600px){.tt{grid-template-columns:58px 1fr;gap:10px}.tt-side .pill,.tt-side em{display:none}}
 /* share popover / team / notes */
@@ -175,6 +178,17 @@ td small{color:var(--muted);margin-left:4px}
 .note{position:relative}
 .note p{white-space:pre-line}
 .note .rbtn.del{margin-top:8px;padding:4px 10px;font-size:12px}
+.note{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.nmain{flex:1;min-width:0}
+.nside{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:240px}
+.ackbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.ackbar em{text-align:right;overflow-wrap:anywhere}
+.note .rbtn.del{margin-top:0}
+@media(max-width:600px){.note{flex-direction:column;gap:8px}.nside{align-items:flex-start;max-width:none}.ackbar{justify-content:flex-start}}
+.ackbar .rbtn{padding:5px 12px}
+.ackbar.done span{color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+.ackbar.admin span{font-size:12px;font-weight:600;background:var(--shell);border-radius:999px;padding:4px 12px;color:#55556a}
+.ackbar em{font-style:normal;font-size:12px;color:var(--muted)}
 /* status hold + memo */
 .st.hold{background:#ececf2;color:#5f5f73}
 .tmemo,.evmemo{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:12.5px;color:#55556a;line-height:1.45;background:var(--shell);border-radius:10px;padding:6px 10px;width:fit-content;max-width:100%}
@@ -320,7 +334,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 .dash{color:var(--muted);font-weight:600;padding-left:6px}
 .memorow{padding:0 4px}
 @media(max-width:700px){.rrow{flex-wrap:wrap}.ract{width:100%;padding-left:50px;flex-wrap:wrap}}
-#noteList{max-width:760px}
+#noteList{width:100%}
 .file,.lk{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;text-decoration:none;color:inherit;border:1px solid var(--line);margin-bottom:8px;background:#fff}
 .file:hover,.lk:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
 .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none;color:#fff}
@@ -354,7 +368,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
         <div class="sharepop" id="sharePop" hidden>
           <div class="sp-title">누구에게 공유할까요?</div>
           <div class="sp-item"><div><b>운영진용</b><p>수정까지 할 수 있는 운영진에게 전달합니다. Share 메뉴에서 운영진 계정을 <b>편집자(Editor)</b>로 초대해 주세요.</p></div><button type="button" class="btn line sm" data-share="admin">링크 복사</button></div>
-          <div class="sp-item"><div><b>강사용</b><p>읽기만 가능한 화면입니다. Share 메뉴에서 강사 접근을 <b>보기 전용(Viewer)</b>으로 설정해 주세요. 수정 버튼은 보이지 않습니다.</p></div><button type="button" class="btn brand sm" data-share="instructor">링크 복사</button></div>
+          <div class="sp-item"><div><b>강사용</b><p>수정은 할 수 없는 화면입니다. Share 메뉴에서 강사 접근을 <b>보기 전용(Viewer)</b> 또는 <b>참여자(Contributor)</b>로 설정해 주세요. 공지의 "확인했어요" 표시는 참여자일 때만 운영진에게 전달됩니다.</p></div><button type="button" class="btn brand sm" data-share="instructor">링크 복사</button></div>
           <small class="sp-note">두 링크의 주소는 같고, 열람하는 사람의 권한에 따라 화면이 달라집니다.</small>
         </div>
       </div>
@@ -394,7 +408,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
       <section class="card" id="checklist" style="margin-top:16px">
       <div class="head"><h2>교육 준비 타임라인<span class="tag" id="newTag"></span></h2><span class="chip" id="doneChip"></span></div>
       <table>
-        <thead><tr><th style="width:30px"></th><th>항목</th><th>진행률</th><th>마감일</th><th>상태</th></tr></thead>
+        <thead><tr><th style="width:30px"></th><th>항목</th><th>마감일</th><th>상태</th></tr></thead>
         <tbody id="tasks"></tbody>
       </table>
     </section>
@@ -434,13 +448,13 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 </div>
 <div class="modal" id="personModal" hidden>
   <form class="mbox" id="personForm">
-    <h3>담당자 추가</h3>
+    <h3 id="personTitle">담당자 추가</h3><input type="hidden" name="editId">
     <p class="msub">강사에게 보여줄 연락처입니다. 개인정보 보호를 위해 이메일만 받습니다.</p>
     <label>이름<input name="name" required maxlength="30" placeholder="예) 이운영"></label>
     <label>소속<input name="org" maxlength="40" placeholder="예) 교육사업팀 / 고객사 인사팀"></label>
     <label>역할<input name="role" maxlength="40" placeholder="예) 교육 운영 매니저"></label>
     <label>이메일 (선택)<input name="mail" type="email" maxlength="80" placeholder="name@company.co.kr"></label>
-    <div class="mact"><button type="button" class="btn line" id="personCancel">취소</button><button class="btn brand" type="submit">추가</button></div>
+    <div class="mact"><button type="button" class="btn line" id="personCancel">취소</button><button class="btn brand" type="submit" id="personSubmit">추가</button></div>
   </form>
 </div>
 <div class="modal" id="resModal" hidden>
@@ -594,12 +608,24 @@ function renderTimetable(d){
     return `<div class="tt ${s.me?'me':''}"><div class="tt-time"><b>${esc(a)}</b><small>~ ${esc(b||'')}</small></div><div class="tt-body ${s.me?'me':''}"><div class="tt-main"><b>${esc(s.n)}</b>${s.s?`<small>${esc(s.s)}</small>`:''}</div><div class="tt-side">${s.p?`<span class="pill">${esc(s.p)}</span>`:''}${dt}</div></div></div>`;
   }).join('');
 }
+function parseTopic(t){
+  if(t&&typeof t==='object')return {label:String(t.label||''),items:(t.items||[]).map(String)};
+  const s=String(t==null?'':t),cands=[s.indexOf(':'),s.indexOf('：')].filter(x=>x>0);
+  if(!cands.length)return {label:'',items:[s]};
+  const k=Math.min(...cands);
+  return {label:s.slice(0,k).trim(),items:s.slice(k+1).trim().split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean)};
+}
+function renderTopics(topics){
+  const ps=topics.map(parseTopic);
+  /* 짧은 키워드만 있으면 칩, 설명이 긴 항목이면 소제목 + 세부 목록으로 보여 줌 */
+  if(ps.every(p=>!p.label&&p.items.length===1&&p.items[0].length<=18))return `<div class="cu-topics">${ps.map(p=>`<span>${esc(p.items[0])}</span>`).join('')}</div>`;
+  return `<div class="cu-groups">${ps.map(p=>`<div class="cu-g">${p.label?`<b>${esc(p.label)}</b>`:''}<ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
 function renderModules(d){
   const ms=(D.modules||{})[d.iso]||[];
   if(!ms.length)return '<div class="empty">이 날의 커리큘럼이 아직 등록되지 않았습니다.</div>';
-  return `<div class="cu-sum">총 ${ms.length}개 모듈</div>`+ms.map((m,i)=>`<div class="cu ${m.me===false?'':'me'}"><div class="cu-no">${i+1}</div><div class="cu-main"><div class="cu-head"><b>${esc(m.n)}</b>${m.dur?`<span class="pill">${esc(m.dur)}</span>`:''}</div>${m.goal?`<p>${esc(m.goal)}</p>`:''}${(m.topics||[]).length?`<div class="cu-topics">${m.topics.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div></div>`).join('');
-}
-function renderDay(i){
+  return `<div class="cu-sum">총 ${ms.length}개 모듈</div>`+ms.map((m,i)=>`<div class="cu ${m.me===false?'':'me'}"><div class="cu-no">${i+1}</div><div class="cu-main"><div class="cu-head"><b>${esc(m.n)}</b>${m.dur?`<span class="pill">${esc(m.dur)}</span>`:''}</div>${m.goal?`<p>${esc(m.goal)}</p>`:''}${(m.topics||[]).length?renderTopics(m.topics):''}</div></div>`).join('');
+}function renderDay(i){
   CURDAY=i;const d=D.days[i],cur=D.scheduleMode==='curriculum';
   $('schedTitle').textContent=cur?'커리큘럼':'교육 일정';
   $('dayTag').textContent=d.date;
@@ -622,13 +648,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* ===== 운영진 편집 상태 =====
    - 아티팩트(claude.ai)에서: db 캡처빌리티에 저장, 편집 권한(Editor 이상)이 있는 사람만 수정 가능
    - 로컬 미리보기에서: localStorage에 저장, 우하단 토글로 운영진/강사 보기 전환 */
-let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0;
-const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{}};
+let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null;
+const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{}};
 const LOCALBLOB={};
 let READ={};try{READ=JSON.parse(localStorage.getItem('inst-dash-read')||'{}')}catch(e){READ={}}
 const T=()=>D.tasks.map(t=>({...t,...(OV.tasks[t.id]||{})}));
 const LS='inst-dash-preview';
-function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.roster=o.roster||null;OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{}}catch(e){}}
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.roster=o.roster||null;OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{}}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -647,7 +673,7 @@ renderDpill();renderKpi();
 const stMenu=document.createElement('div');stMenu.className='stmenu';stMenu.hidden=true;document.body.appendChild(stMenu);
 function renderTasks(){
   const ts=T();
-  $('tasks').innerHTML=ts.map(t=>{const s=stMap[t.st]||stMap.todo;return `<tr><td><span class="cb ${t.st==='ok'?'on':''}"></span></td><td><b>${esc(t.n)}</b><small>${esc(t.sub)}</small>${t.memo?`<div class="tmemo"><span>메모</span>${esc(t.memo)}</div>`:''}</td><td>${t.st==='hold'?'<span class="dash" title="보류 중에는 진행률을 표시하지 않습니다">—</span>':`<div class="prog"><div class="donut" style="--p:${t.p}"></div>${t.p}%</div>`}</td><td>${fmt(t.due)}</td><td>${ADMIN?`<button class="st ${s[1]} edit" data-id="${t.id}" title="상태 변경">${s[0]} <em>▾</em></button>`:`<span class="st ${s[1]}">${s[0]}</span>`}</td></tr>`}).join('');
+  $('tasks').innerHTML=ts.map(t=>{const s=stMap[t.st]||stMap.todo;return `<tr><td><span class="cb ${t.st==='ok'?'on':''}"></span></td><td><b>${esc(t.n)}</b><small>${esc(t.sub)}</small>${t.memo?`<div class="tmemo"><span>메모</span>${esc(t.memo)}</div>`:''}</td><td>${fmt(t.due)}</td><td>${ADMIN?`<button class="st ${s[1]} edit" data-id="${t.id}" title="상태 변경">${s[0]} <em>▾</em></button>`:`<span class="st ${s[1]}">${s[0]}</span>`}</td></tr>`}).join('');
   $('tasks').querySelectorAll('button.edit').forEach(b=>b.onclick=()=>openStMenu(b));
   const done=ts.filter(t=>t.st==='ok').length;
   $('doneChip').textContent=`${done} / ${ts.length} 완료`;
@@ -669,7 +695,7 @@ async function setStatus(id,k,memo){
   const cur=T().find(t=>t.id===id);if(!cur)return;
   memo=String(memo||'').trim().slice(0,100);
   if(cur.st===k&&(cur.memo||'')===memo)return;
-  const v={st:k,p:k==='ok'?100:k==='todo'?0:(cur.p>0&&cur.p<100?cur.p:(k==='hold'?cur.p:50))};
+  const v={st:k};
   if(memo)v.memo=memo;
   OV.tasks[id]=v;refresh();
   if(DBH){try{await DBH.doc('tasks/'+id).set(v)}catch(e){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}}else localSave();
@@ -748,8 +774,9 @@ function applyRole(){
   document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===(D.scheduleMode||'timetable')));
 }
 function subscribe(db){
+  db.collection('acks').onSnapshot(s=>{OV.acks={};s.docs.forEach(d=>{const v=d.data();if(v){const o={};Object.entries(v).forEach(([k,x])=>{if(typeof x==='number')o[k]=x});OV.acks[d.id]=o}});refresh()},()=>{});
   db.collection('notes').onSnapshot(s=>{OV.notes={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t)OV.notes[d.id]={t:String(v.t).slice(0,80),b:String(v.b||'').slice(0,600),at:+v.at||0}});refresh()},()=>{});
-  db.collection('team').onSnapshot(s=>{OV.team={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.team[d.id]={name:String(v.name).slice(0,30),org:String(v.org||'').slice(0,40),role:String(v.role||'').slice(0,40),mail:String(v.mail||'').slice(0,80),at:+v.at||0}});refresh()},()=>{});
+  db.collection('team').onSnapshot(s=>{OV.team={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.team[d.id]={name:String(v.name).slice(0,30),org:String(v.org||'').slice(0,40),role:String(v.role||'').slice(0,40),mail:String(v.mail||'').slice(0,80),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
   ['files','links'].forEach(k=>db.collection(k).onSnapshot(s=>{
     OV[k]={};
     s.docs.forEach(d=>{const v=d.data();if(!v||!v.n)return;
@@ -765,10 +792,10 @@ renderTasks();renderCal();applyRole();
   let db=null,user=null;
   const inArtifact=!!(window.claude&&claude.use);
   try{if(inArtifact){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
-  if(db){DBH=db;try{ADMIN=!!(user&&await user.canEdit())}catch(e){ADMIN=false}subscribe(db)}
+  if(db){DBH=db;USERH=user;try{ADMIN=!!(user&&await user.canEdit())}catch(e){ADMIN=false}try{ME_ID=user?await user.id():null}catch(e){ME_ID=null}subscribe(db)}
   else if(inArtifact){ADMIN=false} /* 아티팩트인데 저장소를 쓸 수 없는 보기: 읽기 전용 */
   else{ /* 로컬 미리보기: 두 보기를 오가며 확인 */
-    localLoad();$('prevBar').hidden=false;
+    localLoad();ME_ID='local-viewer';$('prevBar').hidden=false;
     try{ADMIN=localStorage.getItem(LS+'-role')!=='viewer'}catch(e){ADMIN=true}
     document.querySelectorAll('#prevBar button[data-r]').forEach(b=>b.onclick=()=>{ADMIN=b.dataset.r==='admin';try{localStorage.setItem(LS+'-role',b.dataset.r)}catch(e){}refresh()});
     document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.onclick=()=>{D.scheduleMode=b.dataset.m;refresh()});
@@ -813,11 +840,31 @@ function renderResList(kind,el,tagEl){
     return `<div class="rrow" data-id="${esc(it.id)}">${ico}<div class="rmain"><div class="rtitle">${title}${isNewItem(it)?'<span class="new">NEW</span>':''}</div><small>${link?'<span class="rtag">링크</span>':''}${esc(it.m||'')}</small>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="ract">${link&&it.url?`<a class="rbtn" href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">열기 ↗</a>`:''}${kind==='links'?'':`<button type="button" class="rbtn ${link?'locked':''}" data-act="dl" ${link?'aria-disabled="true" title="링크로 등록된 자료는 다운로드할 수 없습니다. 열기를 이용해 주세요."':'title="다운로드"'}>${link?'🔒 ':'⤓ '}다운로드</button>`}<button type="button" class="rbtn" data-act="share" title="${link?'링크 복사':'주소 복사'}">공유</button>${ADMIN&&it.custom?'<button type="button" class="rbtn del" data-act="del">삭제</button>':''}</div></div>`;
   }).join('');
 }
+function ackedBy(noteId){return Object.entries(OV.acks||{}).filter(([id,a])=>a&&a[noteId]).map(([id])=>id)}
+function myAck(noteId){const a=(OV.acks||{})[ME_ID];return !!(a&&a[noteId])}
+function ackHtml(n){
+  if(ADMIN){const ids=ackedBy(n.id);return `<div class="ackbar admin"><span>✓ 확인 ${ids.length}명</span><em class="ackwho" data-ids="${esc(ids.join(','))}"></em></div>`}
+  return myAck(n.id)?`<div class="ackbar done"><span>✓ 확인했습니다</span></div>`:`<div class="ackbar"><button type="button" class="rbtn" data-act="nack">✓ 확인했어요</button></div>`;
+}
+async function ackNote(id){
+  const cur={...((OV.acks||{})[ME_ID]||{}),[id]:Date.now()};
+  OV.acks[ME_ID]=cur;
+  if(DBH&&ME_ID){try{await DBH.doc('acks/'+ME_ID).set(cur)}catch(e){toast('확인 표시를 운영진에게 전달하지 못했습니다. (읽기 전용 권한이면 이 브라우저에만 저장됩니다)')}}
+  else localSave();
+  renderNotes();
+}
+async function fillAckNames(){
+  if(!ADMIN||!USERH)return;
+  const els=[...document.querySelectorAll('.ackwho')].filter(e=>e.dataset.ids);
+  const ids=[...new Set(els.flatMap(e=>e.dataset.ids.split(',')))].filter(Boolean);
+  if(!ids.length)return;
+  try{const ps=await USERH.profiles(ids);els.forEach(e=>{e.textContent=e.dataset.ids.split(',').map(i=>(ps[i]&&ps[i].name)||'강사').join(', ')})}catch(err){}
+}
 function renderNotes(){
   const dt=n=>{if(n.custom&&n.at){const d=new Date(n.at);return `${pad(d.getMonth()+1)}.${pad(d.getDate())}`}return n.d||''};
-  $('noteList').innerHTML=noteItems().map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.t)}${isNewNote(n)?'<span class="new">NEW</span>':''}</b><small>${esc(dt(n))}</small><p>${esc(n.b)}</p>${ADMIN&&n.custom?'<button type="button" class="rbtn del" data-act="ndel">삭제</button>':''}</div>`).join('')||'<div class="empty">등록된 공지가 없습니다.</div>';
-}
-['files','links'].forEach(kind=>{
+  $('noteList').innerHTML=noteItems().map(n=>`<div class="note" data-id="${esc(n.id)}"><div class="nmain"><b>${esc(n.t)}${isNewNote(n)?'<span class="new">NEW</span>':''}</b><small>${esc(dt(n))}</small><p>${esc(n.b)}</p></div><div class="nside">${ackHtml(n)}${ADMIN&&n.custom?'<button type="button" class="rbtn del" data-act="ndel">삭제</button>':''}</div></div>`).join('')||'<div class="empty">등록된 공지가 없습니다.</div>';
+  fillAckNames();
+}['files','links'].forEach(kind=>{
   const el=$(kind==='files'?'fileList':'linkList');
   el.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]');if(!b)return;
@@ -1013,22 +1060,43 @@ function computeRoster(rows,plan){
 renderTrainees();
 
 /* ===== 담당자 / 공지 / 공유 (운영진 전용 편집) ===== */
+function peopleList(){
+  const ov=OV.team||{};
+  const base=D.team.map((p,i)=>{const id='b'+i;return {...p,...(ov[id]||{}),id,base:true}}).filter(p=>!p.hidden);
+  const custom=Object.entries(ov).filter(([id])=>!/^b\d+$/.test(id)).map(([id,x])=>({...x,id,custom:true})).sort((a,b)=>(a.at||0)-(b.at||0));
+  return [...base,...custom];
+}
 function renderPeople(){
-  const custom=Object.entries(OV.team||{}).map(([id,x])=>({...x,id,custom:true})).sort((a,b)=>(a.at||0)-(b.at||0));
-  const list=[...D.team.map((p,i)=>({...p,id:'b'+i})),...custom];
-  $('people').innerHTML=list.map(p=>`<div class="person" data-id="${esc(p.id)}" data-mail="${esc(p.mail)}"><div class="avatar">${esc(p.name.slice(0,1))}</div><div class="pinfo"><b>${esc(p.name)}</b><small>${esc([p.org,p.role].filter(Boolean).join(' · '))}</small>${p.mail?`<small class="pmail">${esc(p.mail)}</small>`:'' }</div><div class="act">${p.mail?'<button type="button" class="pbtn" data-act="copy" title="이메일 주소 복사" aria-label="이메일 주소 복사">✉</button>':''}${ADMIN&&p.custom?'<button type="button" class="pbtn del" data-act="pdel" title="삭제" aria-label="삭제">✕</button>':''}</div></div>`).join('');
+  $('people').innerHTML=peopleList().map(p=>`<div class="person" data-id="${esc(p.id)}" data-mail="${esc(p.mail)}"><div class="avatar">${esc((p.name||'?').slice(0,1))}</div><div class="pinfo"><b>${esc(p.name)}</b><small>${esc([p.org,p.role].filter(Boolean).join(' · '))}</small>${p.mail?`<small class="pmail">${esc(p.mail)}</small>`:''}</div><div class="act">${p.mail?'<button type="button" class="pbtn" data-act="copy" title="이메일 주소 복사" aria-label="이메일 주소 복사">✉</button>':''}${ADMIN?'<button type="button" class="pbtn" data-act="pedit" title="편집" aria-label="편집">✎</button><button type="button" class="pbtn del" data-act="pdel" title="삭제" aria-label="삭제">✕</button>':''}</div></div>`).join('');
+}
+async function saveTeam(id,data){
+  if(DBH){await DBH.doc('team/'+id).set(data)}
+  else{OV.team[id]=data;localSave();refresh()}
+}
+function openPersonModal(p){
+  const f=$('personForm');f.reset();const el=f.elements;
+  el.namedItem('editId').value=p?p.id:'';
+  $('personTitle').textContent=p?'담당자 수정':'담당자 추가';
+  $('personSubmit').textContent=p?'저장':'추가';
+  if(p){el.namedItem('name').value=p.name||'';el.namedItem('org').value=p.org||'';el.namedItem('role').value=p.role||'';el.namedItem('mail').value=p.mail||''}
+  $('personModal').hidden=false;el.namedItem('name').focus();
 }
 $('people').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('.person');
+  const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('.person'),id=row.dataset.id;
+  const p=peopleList().find(x=>x.id===id);
   if(b.dataset.act==='copy')copyText(row.dataset.mail,'이메일 주소를 복사했습니다: '+row.dataset.mail);
-  else if(b.dataset.act==='pdel'){
+  else if(b.dataset.act==='pedit'&&p)openPersonModal(p);
+  else if(b.dataset.act==='pdel'&&p){
     if(!b.dataset.arm){b.dataset.arm='1';b.textContent='삭제?';b.classList.add('arm');setTimeout(()=>{b.dataset.arm='';b.textContent='✕';b.classList.remove('arm')},3000);return}
-    const id=row.dataset.id;
-    if(DBH){try{await DBH.doc('team/'+id).delete()}catch(err){toast('삭제하지 못했습니다.')}}else{delete OV.team[id];localSave();refresh()}
+    try{
+      if(/^b\d+$/.test(id))await saveTeam(id,{name:p.name,org:p.org||'',role:p.role||'',mail:p.mail||'',at:p.at||0,hidden:true}); /* 기본 담당자는 숨김 처리 */
+      else if(DBH)await DBH.doc('team/'+id).delete();
+      else{delete OV.team[id];localSave();refresh()}
+    }catch(err){toast('삭제하지 못했습니다.')}
   }
 });
 $('noteList').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act="ndel"]');if(!b)return;
+  const ak=e.target.closest('[data-act="nack"]');if(ak){ackNote(ak.closest('.note').dataset.id);return}const b=e.target.closest('[data-act="ndel"]');if(!b)return;
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent='정말 삭제?';b.classList.add('arm');setTimeout(()=>{b.dataset.arm='';b.textContent='삭제';b.classList.remove('arm')},3000);return}
   const id=b.closest('.note').dataset.id;
   if(DBH){try{await DBH.doc('notes/'+id).delete()}catch(err){toast('삭제하지 못했습니다.')}}else{delete OV.notes[id];localSave();refresh()}
@@ -1045,17 +1113,20 @@ $('noteForm').onsubmit=async e=>{
   const t=f.namedItem('title').value.trim(),b=f.namedItem('body').value.trim();if(!t)return;
   try{await addDoc('notes',{t,b,at:Date.now()});$('noteModal').hidden=true;toast('공지를 올렸습니다.')}catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
 };
-$('addPerson').onclick=()=>{const f=$('personForm');f.reset();$('personModal').hidden=false;f.elements.namedItem('name').focus()};
+$('addPerson').onclick=()=>openPersonModal(null);
 $('personCancel').onclick=()=>{$('personModal').hidden=true};
 $('personModal').addEventListener('click',e=>{if(e.target.id==='personModal')$('personModal').hidden=true});
 $('personForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target.elements;
-  const name=f.namedItem('name').value.trim(),org=f.namedItem('org').value.trim(),role=f.namedItem('role').value.trim(),mail=f.namedItem('mail').value.trim();
+  const name=f.namedItem('name').value.trim(),org=f.namedItem('org').value.trim(),role=f.namedItem('role').value.trim(),mail=f.namedItem('mail').value.trim(),editId=f.namedItem('editId').value;
   if(!name)return;
   if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){toast('이메일 주소를 확인해 주세요.');return}
-  try{await addDoc('team',{name,org,role,mail,at:Date.now()});$('personModal').hidden=true;toast('담당자를 추가했습니다.')}catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
-};
-$('shareBtn').onclick=e=>{e.stopPropagation();$('sharePop').hidden=!$('sharePop').hidden};
+  try{
+    if(editId){const cur=peopleList().find(x=>x.id===editId);await saveTeam(editId,{name,org,role,mail,at:(cur&&cur.at)||0});toast('담당자 정보를 수정했습니다.')}
+    else{await addDoc('team',{name,org,role,mail,at:Date.now()});toast('담당자를 추가했습니다.')}
+    $('personModal').hidden=true;
+  }catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
+};$('shareBtn').onclick=e=>{e.stopPropagation();$('sharePop').hidden=!$('sharePop').hidden};
 document.addEventListener('click',e=>{if(!e.target.closest('.sharewrap'))$('sharePop').hidden=true});
 $('sharePop').querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{
   const url=D.shareUrl||location.href.split('#')[0];

@@ -130,7 +130,6 @@ def prepare(data):
         if t["st"] not in ("ok", "wip", "todo", "hold"):
             warn(f"tasks '{t['n']}' 의 st 값이 올바르지 않아 todo 로 바꿉니다.")
             t["st"] = "todo"
-        t["p"] = {"ok": 100, "todo": 0}.get(t["st"], t.get("p", 50))
         if not t.get("due"):
             raise SystemExit(f"오류: tasks '{t.get('n')}' 에 due (YYYY-MM-DD)가 필요합니다.")
     d["tasks"] = tasks
