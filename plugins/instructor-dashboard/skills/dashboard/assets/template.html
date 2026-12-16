@@ -316,6 +316,21 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 .view.on{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .rlist{display:flex;flex-direction:column}
+.rsec{margin-bottom:26px}.rsec:last-child{margin-bottom:0}
+.rsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rsh h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cnt{font-size:11px;color:var(--muted);font-weight:600;background:var(--shell);border-radius:8px;padding:2px 8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fcard{font:inherit;text-align:left;color:inherit;border:1px solid var(--line);background:var(--shell);border-radius:16px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.fcard:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
+.fcard .fi2{font-size:24px;line-height:1}.fcard b{font-size:15px}.fcard small{color:var(--muted);font-size:12px}
+.fcard .fmeta{margin-top:auto;font-size:12px;color:#55556a;display:flex;gap:8px;align-items:center}
+.fcard.add{border-style:dashed;background:transparent;color:var(--muted);align-items:center;justify-content:center;font-weight:600}
+.fcard.add:hover{color:var(--ink)}
+.fhint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.crumb h3{font-size:16px}.crumb small{color:var(--muted)}.cspace{flex:1}
+.stmenu .rbtn.mv{justify-content:flex-start;width:100%}.stmenu .rbtn.mv.cur{border-color:var(--brand);background:var(--brand-soft)}
 .rrow{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line)}
 .rrow:last-child{border-bottom:0}
 .rmain{flex:1;min-width:0}
@@ -457,6 +472,15 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
     <div class="mact"><button type="button" class="btn line" id="personCancel">취소</button><button class="btn brand" type="submit" id="personSubmit">추가</button></div>
   </form>
 </div>
+<div class="modal" id="folderModal" hidden>
+  <form class="mbox" id="folderForm">
+    <h3 id="folderTitle">차수 폴더 추가</h3><input type="hidden" name="editId">
+    <p class="msub">여러 차수로 운영하는 과정에서 차수별 자료·링크를 나눠 담는 폴더입니다. 자료·첨부와 바로가기 탭에 같은 폴더가 만들어집니다.</p>
+    <label>폴더 이름<input name="name" required maxlength="40" placeholder="예) 1차수"></label>
+    <label>기간 (선택)<input name="dates" maxlength="40" placeholder="예) 12.09 – 12.10"></label>
+    <div class="mact"><button type="button" class="btn line" id="folderCancel">취소</button><button class="btn brand" type="submit" id="folderSubmit">추가</button></div>
+  </form>
+</div>
 <div class="modal" id="resModal" hidden>
   <form class="mbox" id="resForm">
     <h3 id="resTitle">자료 추가</h3>
@@ -465,6 +489,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
     <label>이름<input name="name" required maxlength="80" placeholder="예) 강사 안내서 최종본"></label>
     <label id="resFileWrap">파일 (20MB 이하)<input type="file" name="file"></label>
     <label id="resUrlWrap" hidden>링크 주소<input name="url" placeholder="https://drive.google.com/..."></label>
+    <label>저장 위치<select name="session" id="resSession"></select></label>
     <label>설명 (선택)<input name="desc" maxlength="80" placeholder="예) 12/2까지 확인 부탁드립니다"></label>
     <div class="mact"><button type="button" class="btn line" id="resCancel">취소</button><button class="btn brand" type="submit" id="resSubmit">추가</button></div>
   </form>
@@ -479,6 +504,8 @@ const DATA = /*DATA_START*/{
   shareUrl:"", /* 공유 버튼이 복사하는 주소 (발행 후 자동 입력) */
   /* 교육 일정 표시 방식: "timetable"(시간표: days[].slots) 또는 "curriculum"(커리큘럼: modules[날짜]) — 플러그인이 받은 자료에 따라 선택 */
   scheduleMode:"timetable",
+  /* 여러 차수 과정이면 차수 폴더를 만듭니다. 항목의 session 에 차수 id 를 쓰면 그 폴더에 들어가고, 없으면 "과정 공통" */
+  sessions:[{id:"s1", name:"1차수", dates:"12.09 – 12.10"},{id:"s2", name:"2차수", dates:"12.16 – 12.17"}],
   modules:{
     "2026-12-09":[
       {n:"AI 기본 원리와 업무 활용 사례", dur:"1시간 30분", goal:"생성형 AI가 업무에서 무엇을 할 수 있는지 이해합니다.", topics:["LLM 개념","업무 활용 사례","한계와 주의점"]},
@@ -537,15 +564,15 @@ const DATA = /*DATA_START*/{
   /* kind: "file"(업로드한 파일, 다운로드 가능) / "link"(드라이브 등 링크, 다운로드 불가·열기만 가능) */
   files:[
     {id:"f1", kind:"link", url:"https://drive.google.com/", ext:"pdf", n:"강사 안내서 (필독)", m:"Google Drive · PDF", isNew:true},
-    {id:"f2", kind:"link", url:"https://drive.google.com/", ext:"ppt", n:"고객사 소개 및 교육 배경", m:"Google Drive · PPT"},
-    {id:"f3", kind:"file", ext:"xls", n:"수강생 명단 및 부서 정보", m:"XLSX · 86KB"},
-    {id:"f4", kind:"file", ext:"pdf", n:"강의장 도면 · 오시는 길", m:"PDF · 640KB"},
+    {id:"f2", session:"s1", kind:"link", url:"https://drive.google.com/", ext:"ppt", n:"고객사 소개 및 교육 배경", m:"Google Drive · PPT"},
+    {id:"f3", session:"s1", kind:"file", ext:"xls", n:"수강생 명단 및 부서 정보", m:"XLSX · 86KB"},
+    {id:"f4", session:"s2", kind:"file", ext:"pdf", n:"강의장 도면 · 오시는 길", m:"PDF · 640KB"},
     {id:"f5", kind:"file", ext:"zip", n:"강의안 템플릿 (브랜드 가이드)", m:"ZIP · 12MB"}
   ],
   links:[
-    {id:"l1", kind:"link", url:"https://www.slido.com/", n:"실시간 질의응답 (Slido)", m:"slido.com", isNew:true},
+    {id:"l1", session:"s1", kind:"link", url:"https://www.slido.com/", n:"실시간 질의응답 (Slido)", m:"slido.com", isNew:true},
     {id:"l2", kind:"link", url:"https://claude.ai/", n:"실습용 AI 도구 접속", m:"계정 안내 포함"},
-    {id:"l3", kind:"link", url:"https://docs.google.com/spreadsheets/", n:"사전 진단 설문 결과", m:"Google Sheets"},
+    {id:"l3", session:"s2", kind:"link", url:"https://docs.google.com/spreadsheets/", n:"사전 진단 설문 결과", m:"Google Sheets"},
     {id:"l4", kind:"link", url:"https://calendar.google.com/", n:"교육 운영 일정 캘린더", m:"Google Calendar"}
   ],
   notes:[
@@ -648,13 +675,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* ===== 운영진 편집 상태 =====
    - 아티팩트(claude.ai)에서: db 캡처빌리티에 저장, 편집 권한(Editor 이상)이 있는 사람만 수정 가능
    - 로컬 미리보기에서: localStorage에 저장, 우하단 토글로 운영진/강사 보기 전환 */
-let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null;
-const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{}};
+let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null};
+const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{}};
 const LOCALBLOB={};
 let READ={};try{READ=JSON.parse(localStorage.getItem('inst-dash-read')||'{}')}catch(e){READ={}}
 const T=()=>D.tasks.map(t=>({...t,...(OV.tasks[t.id]||{})}));
 const LS='inst-dash-preview';
-function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.roster=o.roster||null;OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{}}catch(e){}}
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.roster=o.roster||null;OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -774,6 +801,7 @@ function applyRole(){
   document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===(D.scheduleMode||'timetable')));
 }
 function subscribe(db){
+  db.collection('folders').onSnapshot(s=>{OV.folders={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.folders[d.id]={name:String(v.name).slice(0,40),dates:String(v.dates||'').slice(0,40),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
   db.collection('acks').onSnapshot(s=>{OV.acks={};s.docs.forEach(d=>{const v=d.data();if(v){const o={};Object.entries(v).forEach(([k,x])=>{if(typeof x==='number')o[k]=x});OV.acks[d.id]=o}});refresh()},()=>{});
   db.collection('notes').onSnapshot(s=>{OV.notes={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t)OV.notes[d.id]={t:String(v.t).slice(0,80),b:String(v.b||'').slice(0,600),at:+v.at||0}});refresh()},()=>{});
   db.collection('team').onSnapshot(s=>{OV.team={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.team[d.id]={name:String(v.name).slice(0,30),org:String(v.org||'').slice(0,40),role:String(v.role||'').slice(0,40),mail:String(v.mail||'').slice(0,80),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
@@ -781,7 +809,7 @@ function subscribe(db){
     OV[k]={};
     s.docs.forEach(d=>{const v=d.data();if(!v||!v.n)return;
       const url=typeof v.url==='string'&&(/^https:\/\//i.test(v.url)||v.url.startsWith('/_blob/'))?v.url:'';
-      OV[k][d.id]={kind:v.kind==='link'?'link':'file',n:String(v.n).slice(0,80),m:String(v.m||'').slice(0,60),desc:String(v.desc||'').slice(0,80),url,ext:String(v.ext||'').slice(0,5),filename:String(v.filename||'').slice(0,120),at:+v.at||0}});
+      OV[k][d.id]={kind:v.kind==='link'?'link':'file',n:String(v.n).slice(0,80),m:String(v.m||'').slice(0,60),desc:String(v.desc||'').slice(0,80),url,ext:String(v.ext||'').slice(0,5),filename:String(v.filename||'').slice(0,120),session:String(v.session||'').slice(0,60),at:+v.at||0}});
     refresh()},()=>{}));
   db.doc('roster/summary').onSnapshot(s=>{OV.roster=s.exists?s.data():null;refresh()},()=>{});
   db.collection('tasks').onSnapshot(s=>{OV.tasks={};s.docs.forEach(d=>{const v=d.data();if(v&&stMap[v.st])OV.tasks[d.id]={st:v.st,p:Math.max(0,Math.min(100,+v.p||0)),memo:String(v.memo||'').slice(0,120)}});refresh()},()=>{});
@@ -826,21 +854,44 @@ function updateBadges(){
   const c={files:resItems('files').filter(isNewItem).length,links:resItems('links').filter(isNewItem).length,notice:noteItems().filter(isNewNote).length};
   Object.entries(c).forEach(([k,v])=>{const b=document.querySelector(`nav a[href="#${k}"] .badge`);if(b){b.textContent=v;b.hidden=!v}});
 }
-function renderRes(){renderResList('files',$('fileList'),$('fileTag'));renderResList('links',$('linkList'),$('linkTag'));renderNotes()}
-function renderResList(kind,el,tagEl){
-  const EXTC={pdf:'pdf',doc:'pdf',docx:'pdf',ppt:'ppt',pptx:'ppt',xls:'xls',xlsx:'xls',csv:'xls',zip:'zip'};
-  const items=resItems(kind);
-  tagEl.textContent=items.length?`${items.length}개`:'';
-  if(!items.length){el.innerHTML=`<div class="empty">${ADMIN?'등록된 항목이 없습니다. 오른쪽 위의 추가 버튼으로 등록해 주세요.':'아직 등록된 항목이 없습니다.'}</div>`;return}
-  el.innerHTML=items.map(it=>{
-    const link=it.kind==='link',ext=String(it.ext||'').toLowerCase();
-    const ico=ext?`<div class="fi ${EXTC[ext]||'zip'}">${esc(ext.toUpperCase().slice(0,4))}</div>`:`<div class="fi link">↗</div>`;
-    const href=esc(it.url||'');
-    const title=link&&it.url?`<a href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">${esc(it.n)}</a>`:`<span>${esc(it.n)}</span>`;
-    return `<div class="rrow" data-id="${esc(it.id)}">${ico}<div class="rmain"><div class="rtitle">${title}${isNewItem(it)?'<span class="new">NEW</span>':''}</div><small>${link?'<span class="rtag">링크</span>':''}${esc(it.m||'')}</small>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="ract">${link&&it.url?`<a class="rbtn" href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">열기 ↗</a>`:''}${kind==='links'?'':`<button type="button" class="rbtn ${link?'locked':''}" data-act="dl" ${link?'aria-disabled="true" title="링크로 등록된 자료는 다운로드할 수 없습니다. 열기를 이용해 주세요."':'title="다운로드"'}>${link?'🔒 ':'⤓ '}다운로드</button>`}<button type="button" class="rbtn" data-act="share" title="${link?'링크 복사':'주소 복사'}">공유</button>${ADMIN&&it.custom?'<button type="button" class="rbtn del" data-act="del">삭제</button>':''}</div></div>`;
-  }).join('');
+function folderList(){
+  const ov=OV.folders||{},bs=D.sessions||[];
+  const base=bs.map(s=>({...s,...(ov[s.id]||{}),id:s.id,base:true})).filter(f=>!f.hidden);
+  const custom=Object.entries(ov).filter(([id])=>!bs.some(s=>s.id===id)).map(([id,x])=>({...x,id,custom:true})).filter(f=>!f.hidden).sort((a,b)=>(a.at||0)-(b.at||0));
+  return [...base,...custom];
 }
-function ackedBy(noteId){return Object.entries(OV.acks||{}).filter(([id,a])=>a&&a[noteId]).map(([id])=>id)}
+function kel(kind){return kind==='files'?[$('fileList'),$('fileTag')]:[$('linkList'),$('linkTag')]}
+function renderRes(){renderResList('files');renderResList('links');renderNotes()}
+function rowHtml(kind,it,hasFolders){
+  const EXTC={pdf:'pdf',doc:'pdf',docx:'pdf',ppt:'ppt',pptx:'ppt',xls:'xls',xlsx:'xls',csv:'xls',zip:'zip'};
+  const link=it.kind==='link',ext=String(it.ext||'').toLowerCase();
+  const ico=ext?`<div class="fi ${EXTC[ext]||'zip'}">${esc(ext.toUpperCase().slice(0,4))}</div>`:`<div class="fi link">↗</div>`;
+  const href=esc(it.url||'');
+  const title=link&&it.url?`<a href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">${esc(it.n)}</a>`:`<span>${esc(it.n)}</span>`;
+  return `<div class="rrow" data-id="${esc(it.id)}">${ico}<div class="rmain"><div class="rtitle">${title}${isNewItem(it)?'<span class="new">NEW</span>':''}</div><small>${link?'<span class="rtag">링크</span>':''}${esc(it.m||'')}</small>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="ract">${link&&it.url?`<a class="rbtn" href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">열기 ↗</a>`:''}${kind==='links'?'':`<button type="button" class="rbtn ${link?'locked':''}" data-act="dl" ${link?'aria-disabled="true" title="링크로 등록된 자료는 다운로드할 수 없습니다. 열기를 이용해 주세요."':'title="다운로드"'}>${link?'🔒 ':'⤓ '}다운로드</button>`}<button type="button" class="rbtn" data-act="share" title="${link?'링크 복사':'주소 복사'}">공유</button>${ADMIN&&it.custom&&hasFolders?'<button type="button" class="rbtn" data-act="move">이동</button>':''}${ADMIN&&it.custom?'<button type="button" class="rbtn del" data-act="del">삭제</button>':''}</div></div>`;
+}
+function renderResList(kind){
+  const [el,tagEl]=kel(kind);
+  const items=resItems(kind),folders=folderList(),fids=new Set(folders.map(f=>f.id)),hasF=folders.length>0;
+  tagEl.textContent=items.length?`${items.length}개`:'';
+  const label=kind==='files'?'자료·첨부':'바로가기',unit=kind==='files'?'자료':'링크';
+  let open=RESVIEW[kind];if(open&&!fids.has(open)){open=RESVIEW[kind]=null}
+  /* 폴더 안 */
+  if(open){
+    const f=folders.find(x=>x.id===open),inF=items.filter(i=>i.session===open);
+    el.innerHTML=`<div class="crumb"><button type="button" class="rbtn" data-fa="back">← ${label} 전체</button><h3>📁 ${esc(f.name)}</h3>${f.dates?`<small>${esc(f.dates)}</small>`:''}${ADMIN?`<span class="cspace"></span><button type="button" class="rbtn" data-fa="fedit" data-id="${esc(f.id)}">폴더 편집</button><button type="button" class="rbtn del" data-fa="fdel" data-id="${esc(f.id)}">폴더 삭제</button>`:''}</div>`+(inF.length?inF.map(it=>rowHtml(kind,it,hasF)).join(''):`<div class="empty">${ADMIN?'이 폴더에는 아직 항목이 없습니다. 오른쪽 위의 추가 버튼으로 등록해 주세요.':'이 폴더에는 아직 항목이 없습니다.'}</div>`);
+    return;
+  }
+  /* 전체 화면: 과정 공통(맨 위) + 차수 폴더 */
+  const common=items.filter(i=>!i.session||!fids.has(i.session));
+  const emptyMsg=`<div class="empty">${ADMIN?'등록된 항목이 없습니다. 오른쪽 위의 추가 버튼으로 등록해 주세요.':'아직 등록된 항목이 없습니다.'}</div>`;
+  const commonRows=common.length?common.map(it=>rowHtml(kind,it,hasF)).join(''):emptyMsg;
+  if(!hasF&&!ADMIN){el.innerHTML=commonRows;return}
+  let h=hasF?`<div class="rsec"><div class="rsh"><h3>과정 공통 <span class="cnt">${common.length}개</span></h3></div>${common.length?commonRows:'<div class="empty">과정 전체에 해당하는 항목이 없습니다.</div>'}</div>`:`<div class="rsec">${commonRows}</div>`;
+  const cards=folders.map(f=>{const n=items.filter(i=>i.session===f.id),nw=n.filter(isNewItem).length;return `<button type="button" class="fcard" data-fa="open" data-id="${esc(f.id)}"><span class="fi2">📁</span><b>${esc(f.name)}</b><small>${f.dates?esc(f.dates):'&nbsp;'}</small><span class="fmeta">${unit} ${n.length}개${nw?`<span class="new">NEW ${nw}</span>`:''}</span></button>`}).join('');
+  h+=`<div class="rsec"><div class="rsh"><h3>차수별 폴더 <span class="cnt">${folders.length}개</span></h3></div>${hasF||ADMIN?`<div class="fgrid">${cards}${ADMIN?'<button type="button" class="fcard add" data-fa="fadd">＋ 차수 폴더 추가</button>':''}</div>`:''}${!hasF&&ADMIN?'<p class="fhint">여러 차수로 운영하는 과정이면 차수별 폴더를 만들어 자료와 링크를 나눠 담을 수 있습니다. 과정 전체에 해당하는 항목은 위의 "과정 공통"에 둡니다.</p>':''}</div>`;
+  el.innerHTML=h;
+}function ackedBy(noteId){return Object.entries(OV.acks||{}).filter(([id,a])=>a&&a[noteId]).map(([id])=>id)}
 function myAck(noteId){const a=(OV.acks||{})[ME_ID];return !!(a&&a[noteId])}
 function ackHtml(n){
   if(ADMIN){const ids=ackedBy(n.id);return `<div class="ackbar admin"><span>✓ 확인 ${ids.length}명</span><em class="ackwho" data-ids="${esc(ids.join(','))}"></em></div>`}
@@ -867,6 +918,16 @@ function renderNotes(){
 }['files','links'].forEach(kind=>{
   const el=$(kind==='files'?'fileList':'linkList');
   el.addEventListener('click',e=>{
+    const fa=e.target.closest('[data-fa]');
+    if(fa){
+      const a=fa.dataset.fa;
+      if(a==='open'){RESVIEW[kind]=fa.dataset.id;renderResList(kind);window.scrollTo(0,0)}
+      else if(a==='back'){RESVIEW[kind]=null;renderResList(kind);window.scrollTo(0,0)}
+      else if(a==='fadd')openFolderModal(null);
+      else if(a==='fedit')openFolderModal(folderList().find(x=>x.id===fa.dataset.id));
+      else if(a==='fdel')delFolder(fa.dataset.id,fa);
+      return;
+    }
     const b=e.target.closest('[data-act]');if(!b)return;
     const it=resItems(kind).find(x=>x.id===b.closest('.rrow').dataset.id);if(!it)return;
     const a=b.dataset.act;
@@ -875,9 +936,9 @@ function renderNotes(){
     if(a==='dl')doDownload(it);
     else if(a==='share')doShare(it);
     else if(a==='del')delRes(kind,it,b);
+    else if(a==='move')openMoveMenu(kind,it,b);
   });
-});
-async function copyText(s,msg){try{await navigator.clipboard.writeText(s);toast(msg)}catch(e){toast('복사하지 못했습니다. 직접 복사해 주세요: '+s)}}
+});async function copyText(s,msg){try{await navigator.clipboard.writeText(s);toast(msg)}catch(e){toast('복사하지 못했습니다. 직접 복사해 주세요: '+s)}}
 function doShare(it){
   if(it.kind==='link'&&it.url)copyText(it.url,'링크를 복사했습니다.');
   else copyText(location.href.split('#')[0]+'#files','자료 탭 주소를 복사했습니다.');
@@ -905,15 +966,18 @@ function syncResForm(){
   const f=$('resForm').elements,isFile=RES_KIND==='files'&&f.kind.value==='file';
   $('resFileWrap').hidden=!isFile;$('resUrlWrap').hidden=isFile;
 }
-function openResModal(kind){
+function openResModal(kind,preset){
   RES_KIND=kind;const f=$('resForm');f.reset();
+  const fl=folderList(),sel=$('resSession');
+  sel.innerHTML='<option value="">과정 공통</option>'+fl.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.dates?' ('+esc(x.dates)+')':''}</option>`).join('');
+  sel.value=fl.some(x=>x.id===preset)?preset:'';sel.closest('label').hidden=!fl.length;
   $('resTitle').textContent=kind==='files'?'자료 추가':'바로가기 링크 추가';
   $('resSub').textContent=kind==='files'?'파일을 올리거나, 구글 드라이브 같은 링크로 등록할 수 있습니다. 링크로 등록한 자료는 강사가 열기만 할 수 있고 다운로드는 막힙니다.':'강의에 필요한 사이트 주소를 등록합니다.';
   $('resKindWrap').hidden=kind!=='files';
   syncResForm();$('resModal').hidden=false;f.elements.namedItem('name').focus();
 }
-$('addFile').onclick=()=>openResModal('files');
-$('addLink').onclick=()=>openResModal('links');
+$('addFile').onclick=()=>openResModal('files',RESVIEW.files);
+$('addLink').onclick=()=>openResModal('links',RESVIEW.links);
 $('resCancel').onclick=()=>{$('resModal').hidden=true};
 $('resModal').addEventListener('click',e=>{if(e.target.id==='resModal')$('resModal').hidden=true});
 document.querySelectorAll('#resForm input[name="kind"]').forEach(r=>r.onchange=syncResForm);
@@ -923,7 +987,7 @@ $('resForm').onsubmit=async e=>{
   const f=e.target.elements,section=RES_KIND,asFile=section==='files'&&f.kind.value==='file';
   const n=f.namedItem('name').value.trim();
   if(!n){toast('이름을 입력해 주세요.');return}
-  const item={n,desc:f.desc.value.trim(),at:Date.now()};
+  const item={n,desc:f.desc.value.trim(),at:Date.now()};const ses=f.namedItem('session').value;if(ses)item.session=ses;
   const btn=$('resSubmit');btn.disabled=true;btn.textContent='저장 중…';
   try{
     let localId=null;
@@ -953,6 +1017,59 @@ $('resForm').onsubmit=async e=>{
 };
 renderRes();updateBadges();
 
+/* ===== 차수 폴더 (여러 차수 과정): 운영진만 만들고 고치고 지움 ===== */
+function openFolderModal(fo){
+  const f=$('folderForm');f.reset();const el=f.elements;
+  el.namedItem('editId').value=fo?fo.id:'';
+  $('folderTitle').textContent=fo?'차수 폴더 수정':'차수 폴더 추가';$('folderSubmit').textContent=fo?'저장':'추가';
+  if(fo){el.namedItem('name').value=fo.name||'';el.namedItem('dates').value=fo.dates||''}
+  $('folderModal').hidden=false;el.namedItem('name').focus();
+}
+$('folderCancel').onclick=()=>{$('folderModal').hidden=true};
+$('folderModal').addEventListener('click',e=>{if(e.target.id==='folderModal')$('folderModal').hidden=true});
+async function saveFolder(id,data){
+  if(DBH)await DBH.doc('folders/'+id).set(data);
+  else{OV.folders[id]=data;localSave();refresh()}
+}
+$('folderForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target.elements;
+  const name=f.namedItem('name').value.trim(),dates=f.namedItem('dates').value.trim(),editId=f.namedItem('editId').value;
+  if(!name)return;
+  try{
+    if(editId){const cur=folderList().find(x=>x.id===editId);await saveFolder(editId,{name,dates,at:(cur&&cur.at)||0});toast('폴더를 수정했습니다.')}
+    else{await addDoc('folders',{name,dates,at:Date.now()});toast('폴더를 만들었습니다.')}
+    $('folderModal').hidden=true;
+  }catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
+};
+async function delFolder(id,btn){
+  const n=[...resItems('files'),...resItems('links')].filter(i=>i.session===id).length;
+  if(n){toast(`폴더 안에 항목이 ${n}개 있어 삭제할 수 없습니다. 먼저 항목을 다른 곳으로 옮기거나 삭제해 주세요.`);return}
+  if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='정말 삭제?';btn.classList.add('arm');setTimeout(()=>{btn.dataset.arm='';btn.textContent='폴더 삭제';btn.classList.remove('arm')},3000);return}
+  try{
+    const isBase=(D.sessions||[]).some(s=>s.id===id),cur=folderList().find(x=>x.id===id)||{};
+    if(isBase)await saveFolder(id,{name:cur.name||'',dates:cur.dates||'',at:cur.at||0,hidden:true}); /* 기본 폴더는 숨김 처리 */
+    else if(DBH)await DBH.doc('folders/'+id).delete();
+    else{delete OV.folders[id];localSave();refresh()}
+    ['files','links'].forEach(k=>{if(RESVIEW[k]===id)RESVIEW[k]=null});
+    refresh();
+  }catch(err){toast('삭제하지 못했습니다.')}
+}
+const mvMenu=document.createElement('div');mvMenu.className='stmenu';mvMenu.hidden=true;document.body.appendChild(mvMenu);
+document.addEventListener('click',e=>{if(!mvMenu.hidden&&!e.target.closest('.stmenu')&&!e.target.closest('[data-act="move"]'))mvMenu.hidden=true});
+function openMoveMenu(kind,it,btn){
+  const r=btn.getBoundingClientRect();
+  mvMenu.innerHTML='<div class="sthint">어느 폴더로 옮길까요?</div>'+[{id:'',name:'과정 공통'},...folderList()].map(f=>`<button type="button" class="rbtn mv ${(it.session||'')===f.id?'cur':''}" data-s="${esc(f.id)}">${f.id?'📁 ':''}${esc(f.name)}</button>`).join('');
+  mvMenu.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-256))+'px';mvMenu.style.top=(r.bottom+scrollY+6)+'px';mvMenu.hidden=false;
+  mvMenu.querySelectorAll('button.mv').forEach(b=>b.onclick=()=>{mvMenu.hidden=true;moveItem(kind,it,b.dataset.s)});
+}
+async function moveItem(kind,it,s){
+  if((it.session||'')===s)return;
+  try{
+    if(DBH)await DBH.doc(kind+'/'+it.id).update({session:s});
+    else{OV[kind][it.id].session=s;localSave();refresh()}
+    toast('옮겼습니다.');
+  }catch(e){toast('옮기지 못했습니다. 편집 권한을 확인해 주세요.')}
+}
 /* ===== 교육생 명단: 엑셀 업로드 → AI 분석 → 구성 표시 =====
    고객사마다 양식이 달라서 AI(sample)가 열 구조를 파악하고, 집계는 코드가 정확히 계산합니다.
    개인정보(이름·연락처 등)는 저장하지 않고 집계 결과만 보관합니다. */

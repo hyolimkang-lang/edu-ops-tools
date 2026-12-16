@@ -5,6 +5,10 @@
   "course": "관리사무직 AI 역량 강화 교육",
   "courseSub": "2026.12.09 – 12.10 · 1차수 · 본사 연수원",
   "scheduleMode": "timetable",
+  "sessions": [
+    { "id": "s1", "name": "1차수", "dates": "12.09 – 12.10" },
+    { "id": "s2", "name": "2차수", "dates": "12.16 – 12.17" }
+  ],
   "kpis": [
     { "icon": "📅", "label": "교육일까지", "value": "", "unit": "2026.12.09 (수)" },
     { "icon": "📍", "label": "장소 · 방식", "value": "본사 연수원", "unit": "3층 대강당" },
@@ -59,9 +63,11 @@
     { "id": "t5", "n": "장비 요청사항 확인", "sub": "마이크 · 노트북 · 포인터", "due": "2026-12-05", "st": "hold" }
   ],
   "files": [
+    { "id": "f2", "session": "s1", "kind": "link", "url": "https://drive.google.com/", "ext": "pdf", "n": "1차수 교재", "m": "Google Drive · PDF" },
     { "id": "f1", "kind": "link", "url": "https://drive.google.com/", "ext": "pdf", "n": "강사 안내서 (필독)", "m": "Google Drive · PDF", "isNew": true }
   ],
   "links": [
+    { "id": "l2", "session": "s2", "kind": "link", "url": "https://www.slido.com/", "n": "2차수 질의응답 (Slido)", "m": "slido.com" },
     { "id": "l1", "kind": "link", "url": "https://www.slido.com/", "n": "실시간 질의응답 (Slido)", "m": "slido.com", "isNew": true }
   ],
   "notes": [

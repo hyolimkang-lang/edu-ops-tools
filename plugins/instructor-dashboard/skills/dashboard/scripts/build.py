@@ -146,6 +146,22 @@ def prepare(data):
                     it["url"] = ""
         d[key] = items
 
+    sessions = d.get("sessions") or []
+    ids = set()
+    for i, s in enumerate(sessions, 1):
+        s.setdefault("id", f"s{i}")
+        s.setdefault("name", f"{i}차수")
+        s.setdefault("dates", "")
+        if s["id"] in ids:
+            raise SystemExit(f"오류: sessions 의 id '{s['id']}' 가 중복됩니다.")
+        ids.add(s["id"])
+    d["sessions"] = sessions
+    for key in ("files", "links"):
+        for it in d[key]:
+            if it.get("session") and it["session"] not in ids:
+                warn(f"{key} '{it.get('n')}' 의 session '{it['session']}' 이(가) sessions 에 없어 '과정 공통'으로 둡니다.")
+                it.pop("session")
+
     d["shareUrl"] = d.get("shareUrl", "")
     return d
 
