@@ -210,6 +210,11 @@ nav a[hidden]{display:none}
 .trtab:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
 .trtab.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .trtab i{font-style:normal;font-size:11px;opacity:.75;font-weight:500}
+.trtab.add{border-style:dashed;background:transparent;color:var(--muted)}
+.trtab.add:hover{color:var(--ink)}
+.trsel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#55556a}
+.trsel select{font:inherit;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+.linkbtn{font:inherit;border:0;background:none;color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
 .drop{border:2px dashed var(--brand-mid);background:var(--brand-soft);border-radius:20px;padding:44px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:.15s}
 .drop.over{background:#fff;border-color:var(--brand)}
 .drop .dico{font-size:36px}
@@ -482,7 +487,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 <div class="modal" id="folderModal" hidden>
   <form class="mbox" id="folderForm">
     <h3 id="folderTitle">차수 폴더 추가</h3><input type="hidden" name="editId">
-    <p class="msub">여러 차수로 운영하는 과정에서 차수별 자료·링크를 나눠 담는 폴더입니다. 자료·첨부와 바로가기 탭에 같은 폴더가 만들어집니다.</p>
+    <p class="msub">여러 차수로 운영하는 과정에서 차수별 자료·링크를 나눠 담는 폴더입니다. 교육생 명단, 자료·첨부, 바로가기 탭에 같은 차수가 만들어집니다.</p>
     <label>폴더 이름<input name="name" required maxlength="40" placeholder="예) 1차수"></label>
     <label>기간 (선택)<input name="dates" maxlength="40" placeholder="예) 12.09 – 12.10"></label>
     <div class="mact"><button type="button" class="btn line" id="folderCancel">취소</button><button class="btn brand" type="submit" id="folderSubmit">추가</button></div>
@@ -1044,7 +1049,7 @@ $('folderForm').onsubmit=async e=>{
   if(!name)return;
   try{
     if(editId){const cur=folderList().find(x=>x.id===editId);await saveFolder(editId,{name,dates,at:(cur&&cur.at)||0});toast('폴더를 수정했습니다.')}
-    else{await addDoc('folders',{name,dates,at:Date.now()});toast('폴더를 만들었습니다.')}
+    else{const nid=await addDoc('folders',{name,dates,at:Date.now()});if(CUR==='trainees'){TRSEL=nid;renderTrainees()}toast('차수를 만들었습니다.')}
     $('folderModal').hidden=true;
   }catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
 };
@@ -1113,8 +1118,8 @@ function renderTrainees(){
   acts.innerHTML='';$('trTag').textContent='';
   const tabs=trTabList(),sel=trSel(),rs=OV.rosters||{};
   tabsEl.hidden=!tabs.length;
-  tabsEl.innerHTML=tabs.map(x=>`<button type="button" class="trtab ${x.id===sel?'on':''}" data-t="${esc(x.id)}">${esc(x.name)}${x.id==='all'?'':x.has?'<i>✓</i>':(ADMIN?'<i>명단 없음</i>':'')}</button>`).join('');
-  tabsEl.querySelectorAll('.trtab').forEach(b=>b.onclick=()=>{TRSEL=b.dataset.t;renderTrainees()});
+  tabsEl.innerHTML=tabs.map(x=>`<button type="button" class="trtab ${x.id===sel?'on':''}" data-t="${esc(x.id)}">${esc(x.name)}${x.id==='all'?'':x.has?'<i>✓</i>':(ADMIN?'<i>명단 없음</i>':'')}</button>`).join('')+(ADMIN?'<button type="button" class="trtab add" data-t="__add">＋ 차수 추가</button>':'');
+  tabsEl.querySelectorAll('.trtab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='__add'){openFolderModal(null);return}TRSEL=b.dataset.t;renderTrainees()});
   const cur=tabs.find(x=>x.id===sel),curName=cur?cur.name:'';
   let R,isAll=sel==='all';
   if(isAll){const parts=tabs.filter(x=>x.id!=='all'&&x.has);R=mergeRosters(parts.map(x=>rs[x.id]),parts.map(x=>x.name))}
@@ -1123,9 +1128,11 @@ function renderTrainees(){
   if(!R){
     const who=tabs.length&&curName?`<b>${esc(curName)}</b> `:'';
     body.innerHTML=ADMIN
-      ?`<div class="drop" id="drop"><div class="dico">📊</div><h3>${who}교육생 명단 엑셀 파일을 올려주세요</h3><p>정해진 명단 양식은 없습니다 :)<br>고객사에서 받은 파일을 그대로 넣으셔도 AI가 알아서 분석해 줍니다.</p><button class="btn brand" id="trPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div><p class="trnote">${tabs.length?'차수마다 따로 올립니다. 명단이 없는 차수는 비워 두세요.':'고객사에서 명단을 주지 않았다면 비워 두세요.'} 강사에게는 "아직 입력된 내용이 없다"는 안내가 보입니다.</p>`
+      ?`<div class="drop" id="drop"><div class="dico">📊</div><h3>${who}교육생 명단 엑셀 파일을 올려주세요</h3><p>정해진 명단 양식은 없습니다 :)<br>고객사에서 받은 파일을 그대로 넣으셔도 AI가 알아서 분석해 줍니다.</p>${tabs.length?`<label class="trsel">올릴 차수<select id="trWhere">${tabs.filter(x=>x.id!=='all'&&x.id!=='summary').map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}<button class="btn brand" id="trPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div><p class="trnote">${tabs.length?'차수마다 따로 올립니다. 명단이 없는 차수는 비워 두세요.':'고객사에서 명단을 주지 않았다면 비워 두세요.'} 강사에게는 "아직 입력된 내용이 없다"는 안내가 보입니다.${tabs.length?'':'<br>여러 차수로 운영하는 과정인가요? <button type="button" class="linkbtn" id="trMakeSes">＋ 차수 폴더 만들기</button>'}</p>`
       :`<div class="drop"><div class="dico">📋</div><h3>아직 입력된 교육생 명단이 없습니다</h3></div>`;
     const pk=$('trPick');if(pk)pk.onclick=()=>$('trFile').click();
+    const tw=$('trWhere');if(tw)tw.onchange=()=>{TRSEL=tw.value;renderTrainees()};
+    const ms=$('trMakeSes');if(ms)ms.onclick=()=>openFolderModal(null);
     const dz=$('drop');if(dz){['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>handleRoster(e.dataTransfer.files[0]))}
     return;
   }
@@ -1263,10 +1270,9 @@ $('noteList').addEventListener('click',async e=>{
   if(DBH){try{await DBH.doc('notes/'+id).delete()}catch(err){toast('삭제하지 못했습니다.')}}else{delete OV.notes[id];localSave();refresh()}
 });
 async function addDoc(coll,item){
-  if(DBH)await DBH.collection(coll).add(item);
-  else{OV[coll]['x'+Date.now().toString(36)]=item;localSave();refresh()}
-}
-$('addNote').onclick=()=>{const f=$('noteForm');f.reset();$('noteModal').hidden=false;f.elements.namedItem('title').focus()};
+  if(DBH){const ref=await DBH.collection(coll).add(item);return ref.id}
+  const id='x'+Date.now().toString(36);OV[coll][id]=item;localSave();refresh();return id;
+}$('addNote').onclick=()=>{const f=$('noteForm');f.reset();$('noteModal').hidden=false;f.elements.namedItem('title').focus()};
 $('noteCancel').onclick=()=>{$('noteModal').hidden=true};
 $('noteModal').addEventListener('click',e=>{if(e.target.id==='noteModal')$('noteModal').hidden=true});
 $('noteForm').onsubmit=async e=>{
