@@ -204,6 +204,12 @@ td small{color:var(--muted);margin-left:4px}
 /* trainees: upload / structure */
 nav a[hidden]{display:none}
 .tracts{display:flex;gap:6px}
+.trtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.trtabs[hidden]{display:none}
+.trtab{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:#55556a;display:inline-flex;align-items:center;gap:6px}
+.trtab:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
+.trtab.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.trtab i{font-style:normal;font-size:11px;opacity:.75;font-weight:500}
 .drop{border:2px dashed var(--brand-mid);background:var(--brand-soft);border-radius:20px;padding:44px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:.15s}
 .drop.over{background:#fff;border-color:var(--brand)}
 .drop .dico{font-size:36px}
@@ -407,6 +413,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
     <div class="view" id="v-trainees">
       <section class="card" id="trainees">
         <div class="head"><h2>교육생 구성 <span class="tag" id="trTag"></span></h2><div class="tracts" id="trActs"></div></div>
+        <div class="trtabs" id="trTabs" hidden></div>
         <div id="trBody"></div>
         <input type="file" id="trFile" accept=".xlsx,.xls,.csv" hidden>
       </section>
@@ -675,13 +682,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* ===== 운영진 편집 상태 =====
    - 아티팩트(claude.ai)에서: db 캡처빌리티에 저장, 편집 권한(Editor 이상)이 있는 사람만 수정 가능
    - 로컬 미리보기에서: localStorage에 저장, 우하단 토글로 운영진/강사 보기 전환 */
-let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null};
-const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{}};
+let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null},TRSEL=null;
+const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{},rosters:{}};
 const LOCALBLOB={};
 let READ={};try{READ=JSON.parse(localStorage.getItem('inst-dash-read')||'{}')}catch(e){READ={}}
 const T=()=>D.tasks.map(t=>({...t,...(OV.tasks[t.id]||{})}));
 const LS='inst-dash-preview';
-function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.roster=o.roster||null;OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.rosters=o.rosters||(o.roster?{summary:o.roster}:{});OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -811,7 +818,7 @@ function subscribe(db){
       const url=typeof v.url==='string'&&(/^https:\/\//i.test(v.url)||v.url.startsWith('/_blob/'))?v.url:'';
       OV[k][d.id]={kind:v.kind==='link'?'link':'file',n:String(v.n).slice(0,80),m:String(v.m||'').slice(0,60),desc:String(v.desc||'').slice(0,80),url,ext:String(v.ext||'').slice(0,5),filename:String(v.filename||'').slice(0,120),session:String(v.session||'').slice(0,60),at:+v.at||0}});
     refresh()},()=>{}));
-  db.doc('roster/summary').onSnapshot(s=>{OV.roster=s.exists?s.data():null;refresh()},()=>{});
+  db.collection('roster').onSnapshot(s=>{OV.rosters={};s.docs.forEach(d=>{const v=d.data();if(v&&v.total!==undefined)OV.rosters[d.id]=v});refresh()},()=>{});
   db.collection('tasks').onSnapshot(s=>{OV.tasks={};s.docs.forEach(d=>{const v=d.data();if(v&&stMap[v.st])OV.tasks[d.id]={st:v.st,p:Math.max(0,Math.min(100,+v.p||0)),memo:String(v.memo||'').slice(0,120)}});refresh()},()=>{});
   db.collection('events').onSnapshot(s=>{OV.events={};s.docs.forEach(d=>{const v=d.data();if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.title)OV.events[d.id]={date:v.date,type:TYPE[v.type]&&v.type!=='class'?v.type:'etc',time:String(v.time||''),title:String(v.title),desc:String(v.desc||'')}});refresh()},()=>{});
 }
@@ -1074,13 +1081,49 @@ async function moveItem(kind,it,s){
    고객사마다 양식이 달라서 AI(sample)가 열 구조를 파악하고, 집계는 코드가 정확히 계산합니다.
    개인정보(이름·연락처 등)는 저장하지 않고 집계 결과만 보관합니다. */
 const PII=/이름|성명|성함|name|전화|연락|휴대|핸드폰|phone|mobile|tel|이메일|메일|email|사번|주민|생년|생일|번호|주소/i;
+/* 차수별 명단: 폴더(차수)가 있으면 차수마다 따로 올리고, "전체 합산"으로 합쳐 볼 수 있음. 차수가 없으면 하나의 명단(summary) */
+function trTabList(){
+  const fl=folderList(),rs=OV.rosters||{};
+  if(!fl.length)return [];
+  const tabs=fl.map(f=>({id:f.id,name:f.name,has:!!rs[f.id]}));
+  if(rs.summary)tabs.push({id:'summary',name:'과정 전체',has:true});
+  if(tabs.filter(x=>x.has).length>=2)tabs.unshift({id:'all',name:'전체 합산',has:true});
+  return tabs;
+}
+function trSel(){
+  const tabs=trTabList();
+  if(!tabs.length)return 'summary';
+  if(tabs.some(x=>x.id===TRSEL))return TRSEL;
+  const first=tabs.find(x=>x.id!=='all'&&x.has)||tabs.find(x=>x.id!=='all');
+  return first.id;
+}
+function trTarget(){const s=trSel();return s==='all'?null:s}
+function mergeRosters(list,names){
+  const total=list.reduce((s,r)=>s+(Number(r.total)||0),0);
+  const gm=new Map();
+  list.forEach(r=>(r.groups||[]).forEach(g=>{
+    if(!gm.has(g.title))gm.set(g.title,new Map());
+    const m=gm.get(g.title);(g.items||[]).forEach(i=>m.set(i.label,(m.get(i.label)||0)+(Number(i.count)||0)));
+  }));
+  const groups=[...gm].map(([title,m])=>({title,items:[...m].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),denom:[...m.values()].reduce((a,b)=>a+b,0)}));
+  return {total,summary:[{label:'총 인원',value:String(total),unit:'명'},...list.map((r,i)=>({label:names[i],value:String(Number(r.total)||0),unit:'명'}))],groups,merged:true};
+}
 function renderTrainees(){
-  const R=OV.roster,body=$('trBody'),acts=$('trActs');
+  const body=$('trBody'),acts=$('trActs'),tabsEl=$('trTabs');
   acts.innerHTML='';$('trTag').textContent='';
+  const tabs=trTabList(),sel=trSel(),rs=OV.rosters||{};
+  tabsEl.hidden=!tabs.length;
+  tabsEl.innerHTML=tabs.map(x=>`<button type="button" class="trtab ${x.id===sel?'on':''}" data-t="${esc(x.id)}">${esc(x.name)}${x.id==='all'?'':x.has?'<i>✓</i>':(ADMIN?'<i>명단 없음</i>':'')}</button>`).join('');
+  tabsEl.querySelectorAll('.trtab').forEach(b=>b.onclick=()=>{TRSEL=b.dataset.t;renderTrainees()});
+  const cur=tabs.find(x=>x.id===sel),curName=cur?cur.name:'';
+  let R,isAll=sel==='all';
+  if(isAll){const parts=tabs.filter(x=>x.id!=='all'&&x.has);R=mergeRosters(parts.map(x=>rs[x.id]),parts.map(x=>x.name))}
+  else R=rs[sel]||null;
   if(TR_BUSY){body.innerHTML='<div class="drop busy"><div class="spin"></div><h3>AI가 명단 구조를 분석하고 있어요</h3><p>열 구성을 파악하고 구성 현황을 집계하는 중입니다.</p></div>';return}
   if(!R){
+    const who=tabs.length&&curName?`<b>${esc(curName)}</b> `:'';
     body.innerHTML=ADMIN
-      ?`<div class="drop" id="drop"><div class="dico">📊</div><h3>교육생 명단 엑셀 파일을 올려주세요</h3><p>정해진 명단 양식은 없습니다 :)<br>고객사에서 받은 파일을 그대로 넣으셔도 AI가 알아서 분석해 줍니다.</p><button class="btn brand" id="trPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div><p class="trnote">고객사에서 명단을 주지 않았다면 비워 두세요. 강사에게는 "아직 입력된 내용이 없다"는 안내가 보입니다.</p>`
+      ?`<div class="drop" id="drop"><div class="dico">📊</div><h3>${who}교육생 명단 엑셀 파일을 올려주세요</h3><p>정해진 명단 양식은 없습니다 :)<br>고객사에서 받은 파일을 그대로 넣으셔도 AI가 알아서 분석해 줍니다.</p><button class="btn brand" id="trPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div><p class="trnote">${tabs.length?'차수마다 따로 올립니다. 명단이 없는 차수는 비워 두세요.':'고객사에서 명단을 주지 않았다면 비워 두세요.'} 강사에게는 "아직 입력된 내용이 없다"는 안내가 보입니다.</p>`
       :`<div class="drop"><div class="dico">📋</div><h3>아직 입력된 교육생 명단이 없습니다</h3></div>`;
     const pk=$('trPick');if(pk)pk.onclick=()=>$('trFile').click();
     const dz=$('drop');if(dz){['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>handleRoster(e.dataTransfer.files[0]))}
@@ -1089,9 +1132,10 @@ function renderTrainees(){
   const total=Number(R.total)||0;
   $('trTag').textContent=`총 ${total}명`;
   const sum=(R.summary||[]).map(s=>`<div class="trs"><small>${esc(s.label)}</small><div class="v">${esc(s.value)}<span>${esc(s.unit)}</span></div></div>`).join('');
-  const groups=(R.groups||[]).map(g=>`<div class="trg"><h3>${esc(g.title)}</h3>${(g.items||[]).map(i=>{const c=Number(i.count)||0,p=total?Math.round(c/total*100):0;return `<div class="trrow"><div class="trl"><span>${esc(i.label)}</span><b>${c}명 <em>${p}%</em></b></div><div class="trbar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>`).join('');
+  const groups=(R.groups||[]).map(g=>{const den=Number(g.denom)||total;return `<div class="trg"><h3>${esc(g.title)}</h3>${(g.items||[]).map(i=>{const c=Number(i.count)||0,p=den?Math.round(c/den*100):0;return `<div class="trrow"><div class="trl"><span>${esc(i.label)}</span><b>${c}명 <em>${p}%</em></b></div><div class="trbar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>`}).join('');
   let struct='';
-  if(ADMIN){
+  if(isAll){struct='<p class="trnote">차수별 명단을 합산한 현황입니다. 같은 이름의 구성 기준(예: 부서별)끼리 합쳐서 보여 주며, 차수마다 명단 양식이 달라 없는 기준은 있는 차수만 합산됩니다.</p>'}
+  else if(ADMIN){
     const roleTxt={used:'구성에 사용',pii:'개인정보 · 제외',other:'미사용'};
     struct=`<div class="trstruct"><h3>AI가 읽은 명단 구조 <small>${esc(R.fileName||'')}</small></h3><div class="chips">${(R.columns||[]).map(c=>`<span class="cc ${esc(c.role)}"><b>${esc(c.name||'(제목 없음)')}</b><em>${roleTxt[c.role]||''}</em></span>`).join('')}</div><p class="trnote">이름·연락처 등 개인정보는 저장하지 않고 집계 결과만 보관합니다. 구조가 다르게 읽혔다면 다른 파일로 다시 분석해 주세요.</p></div>`;
     acts.innerHTML='<button class="btn line sm" id="trRe">다른 파일로 다시 분석</button><button class="btn line sm" id="trClear">초기화</button>';
@@ -1099,11 +1143,11 @@ function renderTrainees(){
   body.innerHTML=`<div class="trsum">${sum}</div><div class="trgrid">${groups}</div>${struct}`;
   const re=$('trRe');if(re)re.onclick=()=>$('trFile').click();
   const cl=$('trClear');if(cl)cl.onclick=()=>{if(!cl.dataset.arm){cl.dataset.arm='1';cl.textContent='정말 초기화?';setTimeout(()=>{cl.dataset.arm='';cl.textContent='초기화'},3000);return}clearRoster()};
-}
-$('trFile').onchange=e=>{handleRoster(e.target.files[0]);e.target.value=''};
+}$('trFile').onchange=e=>{handleRoster(e.target.files[0]);e.target.value=''};
 
 async function handleRoster(file){
-  if(!file||!ADMIN)return;
+  const tgt=trTarget();
+  if(!file||!ADMIN||!tgt)return;
   if(!window.XLSX){toast('엑셀을 읽는 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
   TR_BUSY=true;renderTrainees();
   try{
@@ -1116,17 +1160,17 @@ async function handleRoster(file){
     const res=computeRoster(rows,plan);
     if(!res.total||!res.groups.length)throw new Error('nogroups');
     res.fileName=file.name;res.at=new Date().toISOString();
-    OV.roster=res;
-    if(DBH)await DBH.doc('roster/summary').set(res);else localSave();
+    OV.rosters[tgt]=res;
+    if(DBH)await DBH.doc('roster/'+tgt).set(res);else localSave();
   }catch(err){toast('명단을 분석하지 못했습니다. 파일 내용을 확인해 주세요.')}
   TR_BUSY=false;refresh();
 }
 async function clearRoster(){
-  OV.roster=null;
-  if(DBH){try{await DBH.doc('roster/summary').delete()}catch(e){toast('초기화하지 못했습니다.')}}else localSave();
+  const tgt=trTarget();if(!tgt)return;
+  delete OV.rosters[tgt];
+  if(DBH){try{await DBH.doc('roster/'+tgt).delete()}catch(e){toast('초기화하지 못했습니다.')}}else localSave();
   refresh();
-}
-/* AI가 헤더 위치와 구성 기준 열을 판단 (실패 시 규칙 기반으로 대체) */
+}/* AI가 헤더 위치와 구성 기준 열을 판단 (실패 시 규칙 기반으로 대체) */
 async function aiPlan(rows){
   try{
     const sample=window.claude&&claude.use?await claude.use('sample'):null;if(!sample)return null;
