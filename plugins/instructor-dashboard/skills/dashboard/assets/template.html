@@ -342,6 +342,37 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 .crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .crumb h3{font-size:16px}.crumb small{color:var(--muted)}.cspace{flex:1}
 .stmenu .rbtn.mv{justify-content:flex-start;width:100%}.stmenu .rbtn.mv.cur{border-color:var(--brand);background:var(--brand-soft)}
+/* ---- 자료·바로가기 정돈: 색·테두리·버튼 수를 줄여 차분하게 ---- */
+.rrow{padding:12px 10px;gap:14px;border-bottom:1px solid var(--line);transition:background .12s}
+.rrow:hover,.rrow:focus-within{background:var(--shell)}
+.rmain small{margin-top:2px}
+.rmain p{margin-top:3px;color:var(--muted)}
+.ract{gap:6px;align-items:center}
+.acts{display:flex;align-items:center;gap:4px}
+.ract .rbtn{border-color:transparent;background:transparent;color:#55556a;padding:6px 10px;font-size:12.5px;min-width:0}
+.ract .rbtn:hover{background:#fff;border-color:var(--line)}
+.ract .rbtn.pri{background:var(--brand-soft);color:var(--brand);min-width:72px;justify-content:center}
+.ract .rbtn.pri:hover{background:var(--brand-mid);border-color:transparent}
+.ract .rbtn.locked,.ract .rbtn.locked:hover{background:#8a8a98;border-color:transparent;color:#fff;cursor:not-allowed}
+.ract .rbtn.del{color:var(--bad)}.ract .rbtn.del.arm{background:var(--bad-bg)}
+.rph{display:inline-block;width:72px}
+.adm{display:flex;gap:2px;opacity:0;transition:opacity .12s}
+.rrow:hover .adm,.rrow:focus-within .adm{opacity:1}
+@media(hover:none){.adm{opacity:1}}
+.rsh h3{font-size:12px;color:var(--muted);letter-spacing:.2px;font-weight:700}
+.rsh .cnt{background:none;padding:0;font-weight:500;font-size:12px}
+.rsec{margin-bottom:22px}
+.fgrid{gap:10px}
+.fcard{background:#fff;border-radius:14px;padding:14px 16px;min-height:0;gap:4px}
+.fcard:hover{background:var(--shell)}
+.fcard .fi2{font-size:20px;opacity:.85}
+.fcard b{font-size:14px}
+.fcard .fmeta{margin-top:8px}
+.fcard.add{background:transparent;min-height:84px}
+.crumb{padding-bottom:12px;margin-bottom:2px}
+.crumb .rbtn[data-fa="fedit"],.crumb .rbtn[data-fa="fdel"]{border-color:transparent;background:transparent;font-size:12px;color:#55556a}
+.crumb .rbtn[data-fa="fdel"]{color:var(--bad)}
+.crumb .rbtn[data-fa="fedit"]:hover,.crumb .rbtn[data-fa="fdel"]:hover{background:var(--shell)}
 .rrow{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line)}
 .rrow:last-child{border-bottom:0}
 .rmain{flex:1;min-width:0}
@@ -365,6 +396,10 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
 .file:hover,.lk:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
 .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none;color:#fff}
 .fi.pdf{background:#d9534f}.fi.ppt{background:#e07b2a}.fi.xls{background:#2f8f6b}.fi.zip{background:#7b7b8c}.fi.link{background:var(--brand)}
+/* 정돈: 아이콘은 연한 바탕 + 같은 계열 글자색 (원래 규칙보다 뒤에 둬야 적용됨) */
+.fi{width:38px;height:38px;border-radius:11px;background:var(--shell);color:#6b6b7a;font-size:10px;letter-spacing:.2px}
+.fi.pdf{background:#f8e9e8;color:#b5453f}.fi.ppt{background:#fbeedf;color:#b86a24}.fi.xls{background:#e5f3ec;color:#2a7d5d}.fi.zip{background:var(--shell);color:#6b6b7a}
+.fi.link{background:var(--shell);color:var(--brand);font-size:15px}
 .file b,.lk b{display:block;font-size:13px}.file small,.lk small{color:var(--muted);font-size:11.5px}
 .file .dl,.lk .dl{margin-left:auto;color:var(--muted)}
 .new{background:var(--brand);color:var(--brand-ink);font-size:9px;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
@@ -880,9 +915,11 @@ function rowHtml(kind,it,hasFolders){
   const ico=ext?`<div class="fi ${EXTC[ext]||'zip'}">${esc(ext.toUpperCase().slice(0,4))}</div>`:`<div class="fi link">↗</div>`;
   const href=esc(it.url||'');
   const title=link&&it.url?`<a href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">${esc(it.n)}</a>`:`<span>${esc(it.n)}</span>`;
-  return `<div class="rrow" data-id="${esc(it.id)}">${ico}<div class="rmain"><div class="rtitle">${title}${isNewItem(it)?'<span class="new">NEW</span>':''}</div><small>${link?'<span class="rtag">링크</span>':''}${esc(it.m||'')}</small>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="ract">${link&&it.url?`<a class="rbtn" href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">열기 ↗</a>`:''}${kind==='links'?'':`<button type="button" class="rbtn ${link?'locked':''}" data-act="dl" ${link?'aria-disabled="true" title="링크로 등록된 자료는 다운로드할 수 없습니다. 열기를 이용해 주세요."':'title="다운로드"'}>${link?'🔒 ':'⤓ '}다운로드</button>`}<button type="button" class="rbtn" data-act="share" title="${link?'링크 복사':'주소 복사'}">공유</button>${ADMIN&&it.custom&&hasFolders?'<button type="button" class="rbtn" data-act="move">이동</button>':''}${ADMIN&&it.custom?'<button type="button" class="rbtn del" data-act="del">삭제</button>':''}</div></div>`;
-}
-function renderResList(kind){
+  const open=link&&it.url?`<a class="rbtn pri" href="${href}" target="_blank" rel="noopener noreferrer" data-act="open">열기 ↗</a>`:(kind==='links'?'':'<span class="rph"></span>');
+  const dl=kind==='links'?'':`<button type="button" class="rbtn ${link?'locked':''}" data-act="dl" ${link?'aria-disabled="true" title="링크로 등록된 자료는 다운로드할 수 없습니다. 열기를 이용해 주세요."':'title="다운로드"'}>${link?'🔒 ':'⤓ '}다운로드</button>`;
+  const adm=ADMIN&&it.custom?`<div class="adm">${hasFolders?'<button type="button" class="rbtn" data-act="move">이동</button>':''}<button type="button" class="rbtn del" data-act="del">삭제</button></div>`:'';
+  return `<div class="rrow" data-id="${esc(it.id)}">${ico}<div class="rmain"><div class="rtitle">${title}${isNewItem(it)?'<span class="new">NEW</span>':''}</div><small>${esc(it.m||'')}</small>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="ract"><div class="acts">${open}${dl}<button type="button" class="rbtn" data-act="share" title="${link?'링크 복사':'주소 복사'}">공유</button></div>${adm}</div></div>`;
+}function renderResList(kind){
   const [el,tagEl]=kel(kind);
   const items=resItems(kind),folders=folderList(),fids=new Set(folders.map(f=>f.id)),hasF=folders.length>0;
   tagEl.textContent=items.length?`${items.length}개`:'';
