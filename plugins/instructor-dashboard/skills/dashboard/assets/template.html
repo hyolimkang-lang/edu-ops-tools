@@ -33,7 +33,11 @@ body{font-family:"Noto Sans KR","Plus Jakarta Sans",-apple-system,"Malgun Gothic
 /* sidebar: 화면 크기와 관계없이 항상 고정, 내부만 반응형 */
 aside{padding:22px clamp(8px,1.2vw,16px);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;position:sticky;top:20px;align-self:start;height:calc(100vh - 40px);overflow-y:auto;overflow-x:hidden;min-width:0}
 .clogo{height:54px;min-width:0;padding:0;border-radius:0;background:none;border:0;display:grid;place-items:center;flex:none;font-weight:700;font-size:20px;color:var(--brand);letter-spacing:-.4px;overflow:visible}
-.clogo img{height:100%;max-width:200px;object-fit:contain;padding:0;display:block}
+.clogo img{object-fit:contain;padding:0;display:block;max-width:none}
+.lgctl{display:inline-flex;align-items:center;gap:6px}
+.lgctl button{border:0;background:var(--shell);width:22px;height:22px;border-radius:50%;cursor:pointer;font:inherit;line-height:1;color:var(--ink)}
+.lgctl button:hover{background:var(--brand-soft)}
+.lgctl b{min-width:38px;text-align:center;font-size:12px}
 .brandhead{display:flex;align-items:center;gap:16px;min-width:0}
 .eyebrow{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:.4px;margin-bottom:2px}
 .logo>div:last-child,nav a .lb{min-width:0}
@@ -465,6 +469,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
       <div class="brandhead"><div class="clogo" id="clogo"></div><div><div class="eyebrow">교육과정</div><div class="titlerow"><h1 id="course"></h1><span class="dpill" id="dpill"></span></div><div class="sub" id="courseSub"></div></div></div>
       <div class="sp"></div>
       <span class="chip" id="adminChip" hidden>🛠 운영진 모드</span>
+      <span class="chip lgctl" id="lgctl" hidden>🖼 로고 <button type="button" data-lg="-1" aria-label="로고 작게">−</button><b id="lgv">100%</b><button type="button" data-lg="1" aria-label="로고 크게">＋</button></span>
       <span class="chip" id="updated"></span>
       <div class="sharewrap"><button class="btn dark" id="shareBtn" hidden>🔗 공유 ▾</button>
         <div class="sharepop" id="sharePop" hidden>
@@ -698,7 +703,47 @@ applyBrand(D.brand.color);
 /* 사이드바: 강사 이름 / 헤더: 기업 로고 + 과정명 */
 $('brandName').textContent=D.instructor.name+' 강사님';
 $('logoMark').textContent=D.instructor.name[0];
-$('clogo').innerHTML=D.brand.logo?`<img src="${D.brand.logo}" alt="${D.brand.name}">`:D.brand.name;
+/* ===== 로고: 어떤 규격의 이미지를 넣어도 같은 시각적 크기로 맞춥니다 =====
+   1) 이미지 둘레의 빈 여백(투명·단색 배경)을 자동으로 잘라내고
+   2) 가로세로 비율에 따라 높이·너비 상한 안에서 크기를 정하며(가로로 긴 로고는 낮게, 정사각형은 조금 크게)
+   3) 그래도 마음에 안 들면 운영진이 헤더의 "로고 − ＋" 버튼으로 크기를 바꿀 수 있습니다(저장되어 강사 화면에도 적용). */
+var LOGO_A=0;
+function trimLogo(src,cb){
+  const im=new Image();
+  im.onload=()=>{try{
+    const s=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight,1)),W=Math.max(1,Math.round(im.naturalWidth*s)),H=Math.max(1,Math.round(im.naturalHeight*s));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+    const p=x.getImageData(0,0,W,H).data,ca=p[3],cr=p[0],cg=p[1],cb2=p[2],transp=ca<16;
+    const isBg=i=>transp?p[i+3]<=16:(p[i+3]<16||(Math.abs(p[i]-cr)<24&&Math.abs(p[i+1]-cg)<24&&Math.abs(p[i+2]-cb2)<24));
+    let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){if(!isBg((y*W+xx)*4)){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<0||(x0<=1&&y0<=1&&x1>=W-2&&y1>=H-2)){cb(src);return}
+    const cw=x1-x0+1,ch=y1-y0+1,c2=document.createElement('canvas');c2.width=cw;c2.height=ch;c2.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,cw,ch);
+    cb(c2.toDataURL('image/png'));
+  }catch(e){cb(src)}};
+  im.onerror=()=>cb(src);im.src=src;
+}
+function fitLogo(){
+  const el=$('clogo');if(!el)return;
+  let sc=1;try{sc=+OV.settings.logoScale||1}catch(e){}const k=Math.min(1.6,Math.max(0.6,sc)),lv=$('lgv');if(lv)lv.textContent=Math.round(k*100)+'%';
+  const img=el.querySelector('img');if(!img){el.style.width='';el.style.height='';return}
+  const go=a=>{let h=44*k,w=h*a;const mw=170*k,mh=56*k;if(w>mw){w=mw;h=w/a}if(h>mh){h=mh;w=h*a}if(h<22*k){h=Math.min(22*k,240*k/a);w=h*a}img.style.width=w+'px';img.style.height=h+'px';el.style.width=w+'px';el.style.height=h+'px'};
+  if(LOGO_A){go(LOGO_A);return}
+  const pr=new Image();pr.onload=()=>{LOGO_A=pr.naturalWidth&&pr.naturalHeight?pr.naturalWidth/pr.naturalHeight:3;go(LOGO_A)};pr.onerror=()=>{LOGO_A=3;go(3)};pr.src=img.src;
+}
+function renderLogo(){
+  const el=$('clogo');LOGO_A=0;
+  el.innerHTML=D.brand.logo?`<img src="${D.brand.logo}" alt="${D.brand.name}">`:D.brand.name;
+  fitLogo();
+  if(D.brand.logo){const want=D.brand.logo;trimLogo(want,u=>{const im=el.querySelector('img');if(im&&D.brand.logo===want){im.src=u;LOGO_A=0;fitLogo()}})}
+}
+async function setLogoScale(dir){
+  const cur=Math.round(((OV.settings&&OV.settings.logoScale)||1)*10),nx=Math.min(16,Math.max(6,cur+dir))/10;
+  OV.settings=OV.settings||{};OV.settings.logoScale=nx;fitLogo();
+  try{if(DBH)await DBH.doc('settings/logo').set({scale:nx});else localSave()}catch(e){toast('로고 크기를 저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
+}
+document.querySelectorAll('#lgctl [data-lg]').forEach(b=>b.onclick=()=>setLogoScale(+b.dataset.lg));
+renderLogo();
 $('course').textContent=D.course;
 $('courseSub').textContent=D.courseSub;
 $('updated').textContent='🔄 '+D.updated;
@@ -771,12 +816,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
    - 아티팩트(claude.ai)에서: db 캡처빌리티에 저장, 편집 권한(Editor 이상)이 있는 사람만 수정 가능
    - 로컬 미리보기에서: localStorage에 저장, 우하단 토글로 운영진/강사 보기 전환 */
 let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null},TRSEL=null,SVSEL=null,SV_BUSY=false,SV_T='summary';
-const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{},rosters:{},surveys:{}};
+const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{},rosters:{},surveys:{},settings:{}};
 const LOCALBLOB={};
 let READ={};try{READ=JSON.parse(localStorage.getItem('inst-dash-read')||'{}')}catch(e){READ={}}
 const T=()=>D.tasks.map(t=>({...t,...(OV.tasks[t.id]||{})}));
 const LS='inst-dash-preview';
-function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.rosters=o.rosters||(o.roster?{summary:o.roster}:{});OV.surveys=o.surveys||{};OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.rosters=o.rosters||(o.roster?{summary:o.roster}:{});OV.surveys=o.surveys||{};OV.settings=o.settings||{};OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -889,13 +934,14 @@ async function delEv(id){
 }
 
 /* ===== 화면 갱신 / 권한 ===== */
-function refresh(){renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees();if(typeof renderSurvey==='function')renderSurvey()}
+function refresh(){fitLogo();renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees();if(typeof renderSurvey==='function')renderSurvey()}
 function applyRole(){
-  $('calAdd').hidden=!ADMIN;$('adminChip').hidden=!ADMIN;$('addFile').hidden=!ADMIN;$('addLink').hidden=!ADMIN;$('addNote').hidden=!ADMIN;$('addPerson').hidden=!ADMIN;$('shareBtn').hidden=!ADMIN;
+  $('calAdd').hidden=!ADMIN;$('adminChip').hidden=!ADMIN;$('addFile').hidden=!ADMIN;$('addLink').hidden=!ADMIN;$('addNote').hidden=!ADMIN;$('addPerson').hidden=!ADMIN;$('shareBtn').hidden=!ADMIN;$('lgctl').hidden=!(ADMIN&&D.brand.logo);
   document.querySelectorAll('#prevBar button[data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='admin')===ADMIN));
   document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===(D.scheduleMode||'timetable')));
 }
 function subscribe(db){
+  db.collection('settings').onSnapshot(s=>{OV.settings={};s.docs.forEach(d=>{const v=d.data();if(v&&d.id==='logo')OV.settings.logoScale=Math.min(1.6,Math.max(0.6,+v.scale||1))});fitLogo()},()=>{});
   db.collection('survey').onSnapshot(s=>{OV.surveys={};s.docs.forEach(d=>{const v=d.data();if(v)OV.surveys[d.id]=cleanSurvey(v)});refresh()},()=>{});
   db.collection('folders').onSnapshot(s=>{OV.folders={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.folders[d.id]={name:String(v.name).slice(0,40),dates:String(v.dates||'').slice(0,40),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
   db.collection('acks').onSnapshot(s=>{OV.acks={};s.docs.forEach(d=>{const v=d.data();if(v){const o={};Object.entries(v).forEach(([k,x])=>{if(typeof x==='number')o[k]=x});OV.acks[d.id]=o}});refresh()},()=>{});
