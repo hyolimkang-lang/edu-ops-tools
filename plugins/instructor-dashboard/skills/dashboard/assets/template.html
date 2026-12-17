@@ -314,6 +314,12 @@ button.st em{font-style:normal;opacity:.6;font-size:10px}
 .mbox input,.mbox select,.mbox textarea{font:inherit;font-size:14px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--shell);outline:none}
 .mbox input:focus,.mbox select:focus,.mbox textarea:focus{border-color:var(--brand);background:#fff}
 .mact{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.mbox .fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#55556a}
+.mbox input[hidden]{display:none}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--shell);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.opt:hover{background:var(--brand-soft)}
+.opt.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .prevbar{position:fixed;right:16px;bottom:16px;z-index:40;background:#14141cee;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:6px;font-size:12px}
 .prevbar[hidden]{display:none}
 .prevbar button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;background:#ffffff22;color:#fff}
@@ -566,8 +572,8 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
     <h3 id="personTitle">담당자 추가</h3><input type="hidden" name="editId">
     <p class="msub">강사에게 보여줄 연락처입니다. 개인정보 보호를 위해 이메일만 받습니다.</p>
     <label>이름<input name="name" required maxlength="30" placeholder="예) 이운영"></label>
-    <label>소속<input name="org" maxlength="40" placeholder="예) 교육사업팀 / 고객사 인사팀"></label>
-    <label>역할<input name="role" maxlength="40" placeholder="예) 교육 운영 매니저"></label>
+    <div class="fld">소속<div class="opts" data-f="org"></div><input name="org" maxlength="40" placeholder="소속을 직접 입력 (예: 고객사 인사팀)" hidden></div>
+    <div class="fld">역할<div class="opts" data-f="role"></div><input name="role" maxlength="40" placeholder="역할을 직접 입력 (예: 교육 운영 매니저)" hidden></div>
     <label>이메일 (선택)<input name="mail" type="email" maxlength="80" placeholder="name@company.co.kr"></label>
     <div class="mact"><button type="button" class="btn line" id="personCancel">취소</button><button class="btn brand" type="submit" id="personSubmit">추가</button></div>
   </form>
@@ -1572,12 +1578,27 @@ async function saveTeam(id,data){
   if(DBH){await DBH.doc('team/'+id).set(data)}
   else{OV.team[id]=data;localSave();refresh()}
 }
+/* 소속·역할은 자주 쓰는 값을 버튼으로 고르고, 그 밖의 값은 "직접 입력"으로 씁니다 */
+const PERSON_OPTS={org:['패스트캠퍼스'],role:['LD','OM','강사']};
+function paintOpts(field,value,custom){
+  const box=document.querySelector(`.opts[data-f="${field}"]`),inp=$('personForm').elements.namedItem(field),list=PERSON_OPTS[field];
+  const isCustom=!!custom||(!!value&&!list.includes(value));
+  box.innerHTML=list.map(v=>`<button type="button" class="opt${!isCustom&&value===v?' on':''}" data-v="${v}">${v}</button>`).join('')+`<button type="button" class="opt${isCustom?' on':''}" data-v="__custom">직접 입력</button>`;
+  inp.value=value;inp.hidden=!isCustom;
+}
+$('personForm').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const field=b.parentElement.dataset.f,inp=$('personForm').elements.namedItem(field);
+  if(b.dataset.v==='__custom'){paintOpts(field,'',true);inp.focus()}else paintOpts(field,b.dataset.v,false);
+});
 function openPersonModal(p){
   const f=$('personForm');f.reset();const el=f.elements;
   el.namedItem('editId').value=p?p.id:'';
   $('personTitle').textContent=p?'담당자 수정':'담당자 추가';
   $('personSubmit').textContent=p?'저장':'추가';
-  if(p){el.namedItem('name').value=p.name||'';el.namedItem('org').value=p.org||'';el.namedItem('role').value=p.role||'';el.namedItem('mail').value=p.mail||''}
+  if(p){el.namedItem('name').value=p.name||'';el.namedItem('mail').value=p.mail||''}
+  paintOpts('org',p?(p.org||''):PERSON_OPTS.org[0],false);
+  paintOpts('role',p?(p.role||''):'',false);
   $('personModal').hidden=false;el.namedItem('name').focus();
 }
 $('people').addEventListener('click',async e=>{
