@@ -211,6 +211,47 @@ nav a[hidden]{display:none}
 .trtab.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .trtab i{font-style:normal;font-size:11px;opacity:.75;font-weight:500}
 .trtab.add{border-style:dashed;background:transparent;color:var(--muted)}
+/* 교육 만족도 */
+.svtop{display:grid;grid-template-columns:230px 1fr;gap:20px;background:var(--shell);border-radius:18px;padding:22px;margin-bottom:16px}
+.svtop.empty{grid-template-columns:1fr;padding:28px}.svtop.empty p{color:var(--muted);margin-top:6px;font-size:13px}
+.svstat{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.svstat small{color:var(--muted);font-size:12px}
+.svstat .v{font-size:34px;font-weight:700;letter-spacing:-1px}.svstat .v span{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px;letter-spacing:0}
+.svchart{min-width:0}.svct{font-size:13px;font-weight:700;margin-bottom:2px}
+.svchart svg{width:100%;height:auto;display:block}
+.svc-grid{stroke:var(--line);stroke-width:1}
+.svc-line{stroke:var(--brand);fill:none;stroke-width:2.5;stroke-linejoin:round}
+.svc-dot{fill:#fff;stroke:var(--brand);stroke-width:2.5}
+.svc-val{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.svc-x{font-size:12px;fill:var(--muted);text-anchor:middle}
+.svc-y{font-size:10px;fill:var(--muted);text-anchor:end}
+.svdeltas{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.svdelta{font-size:12px;background:#fff;border-radius:999px;padding:4px 12px;color:#55556a}
+.svdelta b,.svc-m b{font-size:12px;font-weight:700;margin-left:4px}
+.svdelta b i,.svc-m b i{font-style:normal;font-weight:500;font-size:10.5px;margin-left:3px;color:var(--muted)}
+b.up{color:var(--ok)}b.down{color:var(--bad)}b.flat{color:var(--muted)}
+.svcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.svcard{font:inherit;text-align:left;color:inherit;border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.svcard:hover{background:var(--shell);border-color:var(--brand-mid)}
+.svc-h{display:flex;flex-direction:column;gap:2px}.svc-h b{font-size:15px}.svc-h small{font-size:12px;color:var(--muted)}
+.svc-m{display:flex;align-items:baseline;gap:6px}.svc-m .big{font-size:26px;font-weight:700;letter-spacing:-.5px}.svc-m .of{font-size:12px;color:var(--muted)}
+.svc-s{font-size:12px;color:var(--muted);margin-top:auto}
+.svc-empty{margin:auto 0;color:var(--muted);font-size:13px;font-weight:600}
+.svt{width:100%;border-collapse:collapse;margin-top:6px}
+.svt th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.svt td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+.svt tr:last-child td{border-bottom:0}
+.svt .svm{width:34%}.svt .svn{white-space:nowrap}.svt .svn.muted{color:var(--muted);font-size:12.5px}.svt th:nth-child(3),.svt th:nth-child(4){white-space:nowrap}
+.svbar{height:8px;border-radius:99px;background:var(--shell);overflow:hidden}.svbar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.svnotes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.svnote{background:var(--shell);border-radius:16px;padding:16px;min-width:0}
+.svnote h4{font-size:13px;margin-bottom:2px}.svnote small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.svnote p{white-space:pre-line;font-size:13.5px;line-height:1.6;margin-top:8px}
+.svnote textarea{width:100%;min-height:104px;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;resize:vertical;outline:none;color:var(--ink)}
+.svnote textarea:focus{border-color:var(--brand)}
+.svsave{display:flex;justify-content:flex-end;margin-top:10px}
+.drop .dgap{margin-top:6px}
+@media(max-width:800px){.svtop{grid-template-columns:1fr}.svnotes{grid-template-columns:1fr}}
 .trtab.add:hover{color:var(--ink)}
 .trsel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#55556a}
 .trsel select{font:inherit;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
@@ -483,6 +524,13 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
       <div class="card" id="links"><div class="head"><h2>바로가기 링크 <span class="tag" id="linkTag"></span></h2><button class="btn brand sm" id="addLink" hidden>＋ 링크 추가</button></div><div class="rlist" id="linkList"></div></div>
     </div>
     <div class="view" id="v-notice"><div class="card" id="notice"><div class="head"><h2>공지·변경사항</h2><button class="btn brand sm" id="addNote" hidden>＋ 공지 추가</button></div><div id="noteList"></div></div></div>
+      <div class="view" id="v-survey">
+      <section class="card" id="survey">
+        <div class="head"><h2>교육 만족도 <span class="tag" id="svTag"></span></h2><div class="tracts" id="svActs"></div></div>
+        <div id="svBody"></div>
+        <input type="file" id="svFile" accept=".xlsx,.xls,.csv" hidden>
+      </section>
+    </div>
   </main>
 </div>
 
@@ -655,7 +703,7 @@ $('course').textContent=D.course;
 $('courseSub').textContent=D.courseSub;
 $('updated').textContent='🔄 '+D.updated;
 
-const navItems=[["▦","강의 개요","overview",0],["👥","교육생 명단","trainees",0],["✅","교육 준비 타임라인","checklist",0],["🗂️","자료·첨부","files",1],["🔗","바로가기","links",1],["📣","공지·변경","notice",1]];
+const navItems=[["▦","강의 개요","overview",0],["👥","교육생 명단","trainees",0],["✅","교육 준비 타임라인","checklist",0],["🗂️","자료·첨부","files",1],["🔗","바로가기","links",1],["📣","공지·변경","notice",1],["📈","교육 만족도","survey",0]];
 $('nav').innerHTML=navItems.map((n,i)=>`<a class="${i?'':'on'}" href="#${n[2]}" title="${n[1]}"><span class="ic">${n[0]}</span><span class="lb">${n[1]}</span>${n[3]?'<span class="badge" hidden></span>':''}</a>`).join('');
 let CUR=null;
 /* 탭 전환: 한 화면에 한 탭만 표시 */
@@ -722,13 +770,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* ===== 운영진 편집 상태 =====
    - 아티팩트(claude.ai)에서: db 캡처빌리티에 저장, 편집 권한(Editor 이상)이 있는 사람만 수정 가능
    - 로컬 미리보기에서: localStorage에 저장, 우하단 토글로 운영진/강사 보기 전환 */
-let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null},TRSEL=null;
-const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{},rosters:{}};
+let ADMIN=false,DBH=null,TR_BUSY=false,CURDAY=0,ME_ID=null,USERH=null,RESVIEW={files:null,links:null},TRSEL=null,SVSEL=null,SV_BUSY=false,SV_T='summary';
+const OV={events:{},tasks:{},roster:null,files:{},links:{},notes:{},team:{},acks:{},folders:{},rosters:{},surveys:{}};
 const LOCALBLOB={};
 let READ={};try{READ=JSON.parse(localStorage.getItem('inst-dash-read')||'{}')}catch(e){READ={}}
 const T=()=>D.tasks.map(t=>({...t,...(OV.tasks[t.id]||{})}));
 const LS='inst-dash-preview';
-function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.rosters=o.rosters||(o.roster?{summary:o.roster}:{});OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');OV.events=o.events||{};OV.tasks=o.tasks||{};OV.rosters=o.rosters||(o.roster?{summary:o.roster}:{});OV.surveys=o.surveys||{};OV.files=o.files||{};OV.links=o.links||{};OV.notes=o.notes||{};OV.team=o.team||{};OV.acks=o.acks||{};OV.folders=o.folders||{}}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -841,13 +889,14 @@ async function delEv(id){
 }
 
 /* ===== 화면 갱신 / 권한 ===== */
-function refresh(){renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees()}
+function refresh(){renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees();if(typeof renderSurvey==='function')renderSurvey()}
 function applyRole(){
   $('calAdd').hidden=!ADMIN;$('adminChip').hidden=!ADMIN;$('addFile').hidden=!ADMIN;$('addLink').hidden=!ADMIN;$('addNote').hidden=!ADMIN;$('addPerson').hidden=!ADMIN;$('shareBtn').hidden=!ADMIN;
   document.querySelectorAll('#prevBar button[data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='admin')===ADMIN));
   document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===(D.scheduleMode||'timetable')));
 }
 function subscribe(db){
+  db.collection('survey').onSnapshot(s=>{OV.surveys={};s.docs.forEach(d=>{const v=d.data();if(v)OV.surveys[d.id]=cleanSurvey(v)});refresh()},()=>{});
   db.collection('folders').onSnapshot(s=>{OV.folders={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.folders[d.id]={name:String(v.name).slice(0,40),dates:String(v.dates||'').slice(0,40),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
   db.collection('acks').onSnapshot(s=>{OV.acks={};s.docs.forEach(d=>{const v=d.data();if(v){const o={};Object.entries(v).forEach(([k,x])=>{if(typeof x==='number')o[k]=x});OV.acks[d.id]=o}});refresh()},()=>{});
   db.collection('notes').onSnapshot(s=>{OV.notes={};s.docs.forEach(d=>{const v=d.data();if(v&&v.t)OV.notes[d.id]={t:String(v.t).slice(0,80),b:String(v.b||'').slice(0,600),at:+v.at||0}});refresh()},()=>{});
@@ -1118,6 +1167,205 @@ async function moveItem(kind,it,s){
     else{OV[kind][it.id].session=s;localSave();refresh()}
     toast('옮겼습니다.');
   }catch(e){toast('옮기지 못했습니다. 편집 권한을 확인해 주세요.')}
+}
+/* ===== 교육 만족도 =====
+   - 운영진이 만족도 원본(raw) 엑셀을 올리면 AI가 양식을 알아서 파악해 숫자 문항의 평균을 계산합니다.
+   - 주관식(글) 열은 자동으로 제외됩니다. 운영진이 주관식 의견은 "메모"로 따로 정리합니다.
+   - 원본 응답은 저장하지 않고 집계 결과(문항별 평균·분포)만 보관합니다. 그래서 강사는 원본을 볼 수 없습니다.
+   - 여러 차수 과정이면 위에 종합 만족도 추이, 아래에 차수별 카드. 한 차수 과정이면 표 하나. */
+function r2(x){return Math.round(x*100)/100}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+function cleanSurvey(v){
+  const num=x=>{x=+x;return isFinite(x)?x:0};
+  const qs=(Array.isArray(v.questions)?v.questions:[]).slice(0,60).map(q=>({title:String(q.title||'').slice(0,120),mean:num(q.mean),n:num(q.n),dist:(Array.isArray(q.dist)?q.dist:[]).slice(0,11).map(num)}));
+  const ov=v.overall&&typeof v.overall==='object'?{label:String(v.overall.label||'').slice(0,60),mean:num(v.overall.mean)}:null;
+  return {questions:qs,scale:Math.min(10,Math.max(2,Math.round(num(v.scale))||5)),overall:ov,n:num(v.n),fileName:String(v.fileName||'').slice(0,120),at:String(v.at||''),memo:String(v.memo||'').slice(0,800),feedback:String(v.feedback||'').slice(0,800)};
+}
+function svGet(id){return (OV.surveys||{})[id]||null}
+function svHas(s){return !!(s&&s.questions&&s.questions.length&&s.overall)}
+function svPct(s){return s.overall.mean/s.scale*100}
+function svDelta(a,b){ /* a(이전) → b(현재) */
+  if(a.scale===b.scale)return {v:b.overall.mean-a.overall.mean,unit:''};
+  return {v:(svPct(b)-svPct(a))/20,unit:'(5점 환산)'};
+}
+function svDeltaChip(dl){
+  const v=r2(dl.v),cls=v>0?'up':v<0?'down':'flat',ar=v>0?'▲':v<0?'▼':'–';
+  return `<b class="${cls}">${ar} ${f2(Math.abs(v))}${dl.unit?`<i>${dl.unit}</i>`:''}</b>`;
+}
+function svChart(ds){
+  const W=640,H=230,L=34,R=26,T=34,B=44;
+  const vals=ds.map(x=>svPct(x.s)),same=ds.every(x=>x.s.scale===ds[0].s.scale),sc=ds[0].s.scale;
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(4,(hi-lo)*0.5);lo=Math.max(0,lo-pad);hi=Math.min(100,hi+pad);if(hi-lo<12){hi=Math.min(100,lo+12);lo=Math.max(0,hi-12)}
+  const X=i=>ds.length===1?W/2:L+(W-L-R)*i/(ds.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line class="svc-grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="svc-y" x="${L-8}" y="${y+3}">${same?(v*sc/100).toFixed(1):Math.round(v)}</text>`}
+  const pts=ds.map((x,i)=>`${X(i)},${Y(svPct(x.s))}`).join(' ');
+  const line=ds.length>1?`<polyline class="svc-line" points="${pts}"/>`:'';
+  const dots=ds.map((x,i)=>`<circle class="svc-dot" cx="${X(i)}" cy="${Y(svPct(x.s))}" r="5.5"/><text class="svc-val" x="${X(i)}" y="${Y(svPct(x.s))-12}">${f2(x.s.overall.mean)}</text><text class="svc-x" x="${X(i)}" y="${H-16}">${esc(x.f.name)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="차수별 종합 만족도 추이">${g}${line}${dots}</svg>`;
+}
+function renderSurvey(){
+  const body=$('svBody'),acts=$('svActs');if(!body)return;
+  acts.innerHTML='';$('svTag').textContent='';
+  if(SV_BUSY){body.innerHTML='<div class="drop busy"><div class="spin"></div><h3>AI가 만족도 파일을 분석하고 있어요</h3><p>점수 문항을 찾아 문항별 평균을 계산하는 중입니다.</p></div>';return}
+  const fl=folderList();
+  if(!fl.length){svDetail('summary',false,fl);return}
+  if(SVSEL&&fl.some(f=>f.id===SVSEL)){svDetail(SVSEL,true,fl);return}
+  SVSEL=null;svOverview(fl);
+}
+function svOverview(fl){
+  const body=$('svBody');
+  const all=fl.map(f=>({f,s:svGet(f.id)})),ds=all.filter(x=>svHas(x.s));
+  $('svTag').textContent=ds.length?`${ds.length}/${fl.length}개 차수`:'';
+  let top;
+  if(!ds.length){
+    top=`<div class="svtop empty"><div><b>종합 만족도 추이</b><p>${ADMIN?'아래 차수 카드를 눌러 만족도 파일을 올리면, 차수별 종합 만족도가 오르내리는 모습이 여기에 그려집니다.':'아직 등록된 만족도가 없습니다.'}</p></div></div>`;
+  }else{
+    const sameScale=ds.every(x=>x.s.scale===ds[0].s.scale),totalN=ds.reduce((a,x)=>a+(x.s.n||0),0)||ds.length;
+    const wsum=ds.reduce((a,x)=>a+(sameScale?x.s.overall.mean:svPct(x.s))*((x.s.n||1)),0)/ds.reduce((a,x)=>a+(x.s.n||1),0);
+    const stat=sameScale?`${f2(wsum)}<span>/ ${ds[0].s.scale}</span>`:`${f2(wsum)}<span>/ 100 (환산)</span>`;
+    const chips=ds.slice(1).map((x,i)=>`<span class="svdelta">${esc(ds[i].f.name)} → ${esc(x.f.name)} ${svDeltaChip(svDelta(ds[i].s,x.s))}</span>`).join('');
+    top=`<div class="svtop"><div class="svstat"><small>종합 만족도 (전체 평균)</small><div class="v">${stat}</div><small>응답 ${totalN}명 · ${ds.length}개 차수</small></div><div class="svchart"><div class="svct">종합 만족도 추이</div>${svChart(ds)}${chips?`<div class="svdeltas">${chips}</div>`:''}</div></div>`;
+  }
+  const cards=all.map((x,i)=>{
+    const prev=all.slice(0,i).reverse().find(y=>svHas(y.s));
+    const has=svHas(x.s);
+    return `<button type="button" class="svcard" data-sv="${esc(x.f.id)}"><div class="svc-h"><b>${esc(x.f.name)}</b><small>${esc(x.f.dates||'')}</small></div>${has?`<div class="svc-m"><span class="big">${f2(x.s.overall.mean)}</span><span class="of">/ ${x.s.scale}</span>${prev&&svHas(x.s)?svDeltaChip(svDelta(prev.s,x.s)):''}</div><div class="svc-s">응답 ${x.s.n}명 · 문항 ${x.s.questions.length}개</div>`:`<div class="svc-empty">${ADMIN?'＋ 만족도 올리기':'아직 등록되지 않았습니다'}</div>`}</button>`;
+  }).join('');
+  body.innerHTML=`${top}<div class="svcards">${cards}</div>`;
+  body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{SVSEL=b.dataset.sv;renderSurvey();window.scrollTo(0,0)});
+}
+function svDetail(id,multi,fl){
+  SV_T=id;
+  const body=$('svBody'),acts=$('svActs'),s=svGet(id),f=multi?fl.find(x=>x.id===id):null,has=svHas(s);
+  let h='';
+  if(multi)h+=`<div class="crumb"><button type="button" class="rbtn" data-sv="back">← 만족도 전체</button><h3>📁 ${esc(f.name)}</h3>${f.dates?`<small>${esc(f.dates)}</small>`:''}</div>`;
+  if(!has){
+    h+=ADMIN
+      ?`<div class="drop" id="svdrop"><div class="dico">📈</div><h3>${multi?`<b>${esc(f.name)}</b> `:''}만족도 데이터를 올려주세요</h3><p>설문 응답 원본(엑셀 or CSV 등)을 그대로 올리면,<br>AI가 점수 문항을 찾아 문항별 평균을 계산합니다.</p><p class="dgap">글로 쓴 주관식 답변은 자동으로 제외되고, 숫자로 된 문항만 분석됩니다.</p><button class="btn brand" id="svPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div>`
+      :`<div class="drop"><div class="dico">📊</div><h3>아직 등록된 만족도가 없습니다</h3></div>`;
+  }else{
+    $('svTag').textContent=`응답 ${s.n}명`;
+    const sc=s.scale;
+    const tiles=`<div class="trsum"><div class="trs"><small>${esc(s.overall.label||'종합 만족도')}</small><div class="v">${f2(s.overall.mean)}<span>/ ${sc}</span></div></div><div class="trs"><small>응답 수</small><div class="v">${s.n}<span>명</span></div></div><div class="trs"><small>분석 문항</small><div class="v">${s.questions.length}<span>개</span></div></div></div>`;
+    const rows=s.questions.map(q=>{const dist=q.dist&&q.dist.length?q.dist.map((c,i)=>`${i+1}점 ${c}명`).join(' · '):'';return `<tr title="${esc(dist)}"><td>${esc(q.title)}</td><td class="svm"><div class="svbar"><i style="width:${Math.min(100,q.mean/sc*100)}%"></i></div></td><td class="svn"><b>${f2(q.mean)}</b></td><td class="svn muted">${q.n}명</td></tr>`}).join('');
+    h+=`${tiles}<table class="svt"><thead><tr><th>문항</th><th></th><th>평균 (${sc}점 만점)</th><th>응답</th></tr></thead><tbody>${rows}</tbody></table>`;
+    if(ADMIN){
+      h+=`<p class="trnote">원본 응답은 저장하지 않고 집계 결과(문항별 평균·점수 분포)만 보관합니다. 강사에게는 이 표만 보이고 원본은 볼 수 없습니다.${s.fileName?` (분석한 파일: ${esc(s.fileName)})`:''}</p>`;
+      acts.innerHTML='<button class="btn line sm" id="svRe">다른 파일로 다시 분석</button><button class="btn line sm" id="svClear">초기화</button>';
+    }
+  }
+  /* 운영진 메모 / 요청사항 */
+  const memo=(s&&s.memo)||'',fb=(s&&s.feedback)||'';
+  if(ADMIN||memo||fb){
+    const box=(key,title,hint,val,ph)=>ADMIN
+      ?`<div class="svnote"><h4>${title}</h4><small>${hint}</small><textarea id="sv_${key}" maxlength="800" placeholder="${ph}">${esc(val)}</textarea></div>`
+      :(val?`<div class="svnote"><h4>${title}</h4><p>${esc(val)}</p></div>`:'');
+    h+=`<div class="svnotes">${box('memo','주관식 의견 정리','운영진 메모 · 강사에게도 보입니다',memo,'예) 강의 내용은 만족도가 높았고, 실습 시간이 부족하다는 의견이 여러 건 있었음')}${box('fb','운영진 요청사항','강사님께 전달하는 피드백',fb,'예) 다음 차수에는 실습 시간을 30분 늘려 주세요')}</div>${ADMIN?'<div class="svsave"><button type="button" class="btn brand sm" id="svSaveNotes">메모·요청사항 저장</button></div>':''}`;
+  }
+  body.innerHTML=h;
+  body.querySelectorAll('[data-sv="back"]').forEach(b=>b.onclick=()=>{SVSEL=null;renderSurvey();window.scrollTo(0,0)});
+  const pk=$('svPick');if(pk)pk.onclick=()=>$('svFile').click();
+  const re=$('svRe');if(re)re.onclick=()=>$('svFile').click();
+  const cl=$('svClear');if(cl)cl.onclick=()=>{if(!cl.dataset.arm){cl.dataset.arm='1';cl.textContent='정말 초기화?';setTimeout(()=>{cl.dataset.arm='';cl.textContent='초기화'},3000);return}clearSurvey(id)};
+  const sv=$('svSaveNotes');if(sv)sv.onclick=()=>saveSvNotes(id,$('sv_memo').value.trim(),$('sv_fb').value.trim());
+  const dz=$('svdrop');if(dz){['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>handleSurvey(e.dataTransfer.files[0]))}
+}
+$('svFile').onchange=e=>{handleSurvey(e.target.files[0]);e.target.value=''};
+async function xlsRows(file){
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  let best=null;
+  for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',blankrows:false});if(!best||rows.length>best.length)best=rows}
+  return (best||[]).map(r=>r.map(c=>String(c==null?'':c).trim()));
+}
+async function handleSurvey(file){
+  if(!file||!ADMIN)return;
+  const id=SV_T;
+  if(!window.XLSX){toast('엑셀을 읽는 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
+  SV_BUSY=true;renderSurvey();
+  try{
+    const rows=await xlsRows(file);
+    if(rows.length<2)throw new Error('empty');
+    const plan=(await aiSurveyPlan(rows))||heuristicSurveyPlan(rows);
+    const res=computeSurvey(rows,plan);
+    if(!res.questions.length)throw new Error('noq');
+    const prev=svGet(id)||{};
+    const doc=cleanSurvey({...res,memo:prev.memo||'',feedback:prev.feedback||'',fileName:file.name,at:new Date().toISOString()});
+    OV.surveys[id]=doc;
+    if(DBH)await DBH.doc('survey/'+id).set(doc);else localSave();
+  }catch(err){toast('만족도 파일을 분석하지 못했습니다. 숫자 점수 문항(1~5점 등)이 있는 파일인지 확인해 주세요.')}
+  SV_BUSY=false;refresh();
+}
+async function aiSurveyPlan(rows){
+  try{
+    const sample=window.claude&&claude.use?await claude.use('sample'):null;if(!sample)return null;
+    const text=rows.slice(0,40).map((r,i)=>`${i}: ${r.slice(0,40).map((c,j)=>`[${j}]${c.slice(0,24)}`).join(' | ')}`).join('\n');
+    const p=await sample.json(`다음은 교육 만족도 설문의 응답 원본(raw data) 엑셀의 앞부분입니다. 양식은 교육마다 다릅니다(제목 행, 병합 셀, 빈 열, 합계·평균 행이 있을 수 있음). 각 줄은 "행번호: [열번호]값 | ..." 형식입니다.
+할 일: 헤더 행과 데이터 범위를 찾고, 숫자로 점수를 매긴 문항(1~5점, 1~7점, 1~10점 척도 등)의 열만 고르세요.
+규칙: 글로 쓴 주관식 답변 열, 응답자 번호·이름·부서·직급·날짜·이메일 같은 식별·속성 열은 제외. 숫자이지만 점수가 아닌 열(나이, 연차 등)도 제외. scale 은 가장 큰 점수(5, 7, 10 중 하나). overallCol 은 "전반적 만족도/종합 만족도"에 해당하는 열 번호(없으면 null). 데이터가 40행을 넘는 것 같으면 lastDataRow 는 null.
+JSON만 출력: {"headerRow":0,"firstDataRow":1,"lastDataRow":null,"scale":5,"overallCol":null,"questions":[{"col":3,"title":"문항 제목"}]}
+
+${text}`);
+    const w=Math.max(...rows.slice(0,60).map(r=>r.length));
+    if(!p||!Number.isInteger(p.headerRow)||!Number.isInteger(p.firstDataRow)||!Array.isArray(p.questions))return null;
+    p.questions=p.questions.filter(q=>q&&Number.isInteger(q.col)&&q.col>=0&&q.col<w).slice(0,40);
+    return p.questions.length?p:null;
+  }catch(e){return null}
+}
+function heuristicSurveyPlan(rows){
+  let h=0,mx=0;rows.slice(0,10).forEach((r,i)=>{const n=r.filter(c=>c!=='').length;if(n>mx){mx=n;h=i}});
+  const hdr=rows[h],data=rows.slice(h+1).filter(r=>r.filter(c=>c!=='').length>=2),qs=[];let maxv=0;
+  hdr.forEach((name,c)=>{
+    if(!name||/번호|순번|^no\.?$|^id$|응답자|이름|성명|부서|직급|소속|일시|날짜|제출|타임스탬프|이메일|메일|연락|전화|나이|연령|연차|경력/i.test(name))return;
+    const vals=data.map(r=>r[c]).filter(v=>v!=='');
+    if(vals.length<2)return;
+    const nums=vals.filter(v=>/^-?\d+(\.\d+)?\s*점?$/.test(v)).map(v=>parseFloat(v));
+    if(nums.length<vals.length*0.7||nums.length<2)return;
+    const hi=Math.max(...nums),lo=Math.min(...nums);
+    if(hi>10||lo<0||new Set(nums).size>11)return;
+    qs.push({col:c,title:name});maxv=Math.max(maxv,hi);
+  });
+  const oq=qs.find(q=>/전반|종합|전체.*만족|총.*만족/.test(q.title));
+  return {headerRow:h,firstDataRow:h+1,lastDataRow:null,scale:maxv<=5?5:maxv<=7?7:10,overallCol:oq?oq.col:null,questions:qs};
+}
+function computeSurvey(rows,plan){
+  const end=plan.lastDataRow==null?rows.length-1:Math.min(plan.lastDataRow,rows.length-1);
+  const data=rows.slice(plan.firstDataRow,end+1).filter(r=>r.filter(c=>c!=='').length>=2&&!r.some(c=>/^(합계|총계|평균|소계|total|avg|average)$/i.test(c)));
+  const hdr=rows[plan.headerRow]||[],isNum=v=>/^-?\d+(\.\d+)?\s*점?$/.test(v);
+  const cols=(plan.questions||[]);
+  let scale=Math.min(10,Math.max(2,Math.round(+plan.scale)||5)),obs=0;
+  cols.forEach(q=>data.forEach(r=>{const v=String(r[q.col]==null?'':r[q.col]).trim();if(isNum(v)){const x=parseFloat(v);if(x<=10)obs=Math.max(obs,x)}}));
+  if(obs>scale)scale=[5,7,10].find(s=>s>=obs)||10;
+  const qs=[];
+  cols.forEach(pq=>{
+    const nums=[];
+    data.forEach(r=>{const v=String(r[pq.col]==null?'':r[pq.col]).trim();if(isNum(v)){const x=parseFloat(v);if(x>=0&&x<=scale)nums.push(x)}});
+    if(nums.length<1||nums.length<data.length*0.3)return;
+    const mean=nums.reduce((a,b)=>a+b,0)/nums.length,dist=[];
+    for(let k=1;k<=scale;k++)dist.push(nums.filter(x=>Math.round(x)===k).length);
+    qs.push({col:pq.col,title:String(pq.title||hdr[pq.col]||`문항 ${qs.length+1}`).slice(0,120),mean:r2(mean),n:nums.length,dist});
+  });
+  const oq=qs.find(q=>q.col===plan.overallCol);
+  const overall=qs.length?{label:oq?oq.title:'전체 문항 평균',mean:oq?oq.mean:r2(qs.reduce((s,q)=>s+q.mean,0)/qs.length)}:null;
+  return {questions:qs.map(q=>({title:q.title,mean:q.mean,n:q.n,dist:q.dist})),scale,overall,n:qs.length?Math.max(...qs.map(q=>q.n)):0};
+}
+async function saveSvNotes(id,memo,feedback){
+  const cur=OV.surveys[id],doc={...(cur||{questions:[],scale:5,overall:null,n:0}),memo:memo.slice(0,800),feedback:feedback.slice(0,800)};
+  OV.surveys[id]=doc;
+  try{
+    if(DBH){if(cur)await DBH.doc('survey/'+id).update({memo:doc.memo,feedback:doc.feedback});else await DBH.doc('survey/'+id).set(doc)}
+    else localSave();
+    toast('저장했습니다.');
+  }catch(e){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
+  renderSurvey();
+}
+async function clearSurvey(id){
+  const cur=OV.surveys[id]||{},keep={questions:[],scale:5,overall:null,n:0,memo:cur.memo||'',feedback:cur.feedback||''};
+  const hasNotes=keep.memo||keep.feedback;
+  try{
+    if(hasNotes){OV.surveys[id]=keep;if(DBH)await DBH.doc('survey/'+id).set(keep);else localSave()}
+    else{delete OV.surveys[id];if(DBH)await DBH.doc('survey/'+id).delete();else localSave()}
+  }catch(e){toast('초기화하지 못했습니다.')}
+  refresh();
 }
 /* ===== 교육생 명단: 엑셀 업로드 → AI 분석 → 구성 표시 =====
    고객사마다 양식이 달라서 AI(sample)가 열 구조를 파악하고, 집계는 코드가 정확히 계산합니다.
