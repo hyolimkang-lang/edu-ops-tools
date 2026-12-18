@@ -36,6 +36,15 @@ def norm_time(s):
     return f"{int(a):02d}:{b} – {int(c):02d}:{d}"
 
 
+def plugin_version():
+    """이 스크립트가 들어 있는 플러그인의 버전(plugin.json)을 읽습니다. 대시보드 왼쪽 아래에 운영진에게만 표시됩니다."""
+    try:
+        p = HERE.parents[2] / ".claude-plugin" / "plugin.json"
+        return str(json.loads(p.read_text(encoding="utf-8")).get("version", ""))
+    except Exception:
+        return ""
+
+
 def weekday_ko(iso):
     d = datetime.date.fromisoformat(iso)
     return "월화수목금토일"[d.weekday()]
@@ -163,6 +172,7 @@ def prepare(data):
                 it.pop("session")
 
     d["shareUrl"] = d.get("shareUrl", "")
+    d["pluginVersion"] = plugin_version() or d.get("pluginVersion", "")
     return d
 
 

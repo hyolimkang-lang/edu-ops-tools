@@ -27,6 +27,8 @@ python skills/dashboard/scripts/build.py skills/dashboard/examples/sample.json -
 ```
 .claude-plugin/plugin.json
 commands/teacherboard.md     시작 명령어
+commands/teacherboard-update.md   만든 대시보드를 최신 버전으로 올리는 명령어
+CHANGELOG.md                 버전별 새 기능
 skills/dashboard/
   SKILL.md                    Claude 가 따르는 작업 순서
   assets/template.html        대시보드 템플릿 (모든 기능 포함, 기본 모노톤)

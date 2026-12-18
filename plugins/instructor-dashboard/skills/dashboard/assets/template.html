@@ -74,6 +74,17 @@ main{padding:26px 28px 34px;min-width:0}
 .btn.dark{background:#14141c;color:#fff}
 .btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .btn.brand{background:var(--brand);color:var(--brand-ink)}
+.vtag{margin-top:auto;padding:10px 12px 2px;font-size:10.5px;color:var(--muted);line-height:1.4}
+@media(max-width:1000px){.vtag{display:none}}
+.recent{padding:14px 18px;margin-bottom:16px}
+.recent .rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.recent h2{font-size:14px}.recent .rh small{font-size:11.5px;color:var(--muted)}
+.rc{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:8px 6px;border-radius:10px;cursor:pointer;color:inherit}
+.rc:hover{background:var(--shell)}
+.rc .ri{width:22px;text-align:center;flex:none}
+.rc .rk{font-size:11px;font-weight:700;color:var(--muted);flex:none;width:44px}
+.rc b{font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .rd{font-size:12px;color:var(--muted);flex:none}
 .chip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;color:#55556a}
 .grid{display:grid;gap:16px}
 .kpis{grid-template-columns:repeat(3,1fr);margin-bottom:16px}
@@ -252,7 +263,29 @@ b.up{color:var(--ok)}b.down{color:var(--bad)}b.flat{color:var(--muted)}
 .svt td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
 .svt tr:last-child td{border-bottom:0}
 .svt .svm{width:34%}.svt .svn{white-space:nowrap}.svt .svn.muted{color:var(--muted);font-size:12.5px}.svt th:nth-child(3),.svt th:nth-child(4){white-space:nowrap}
-.svbar{height:8px;border-radius:99px;background:var(--shell);overflow:hidden}.svbar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.svbar{height:8px;border-radius:99px;background:var(--shell);position:relative}
+.svbar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);opacity:.6;text-decoration:none}
+.svt td.svn.lo b{color:var(--bad)}
+.svgoals{display:flex;flex-direction:column;gap:5px;margin-top:6px;align-items:flex-start}
+.svgoal{font-size:12px;font-weight:600;border-radius:999px;padding:4px 11px;background:#fff;color:#55556a}
+.svgoal.ok{color:#1a7f4b}.svgoal.no{color:var(--bad)}.svgoal.base{font-weight:500}
+.gchip{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--shell);color:#55556a}
+.gchip.ok{color:#1a7f4b}.gchip.no{color:var(--bad)}
+.svlegend{font-size:11.5px;color:var(--muted);margin-top:10px}
+.svc-ref{stroke-width:1.5;fill:none}.svc-ref.tg{stroke:var(--ink);stroke-dasharray:6 4;opacity:.55}.svc-ref.bs{stroke:var(--muted);stroke-dasharray:2 4}
+.svc-rl{font-size:10.5px;text-anchor:end;fill:var(--muted)}.svc-rl.tg{fill:var(--ink)}
+.svref{background:var(--shell);border-radius:16px;padding:14px 18px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.svref>b{font-size:13px}.svref>b small{font-weight:500;color:var(--muted);margin-left:6px}
+.svrf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.svrf label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#55556a}
+.svrf input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;width:96px;outline:none;color:var(--ink)}
+.svrf input[type=number]{width:78px}.svrf #svBl{width:150px}.svrf input:focus{border-color:var(--brand)}
+.svrn{font-size:11.5px;color:var(--muted)}
+.svtrend{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.svtrend .svct small{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:6px}
+.svscroll{overflow-x:auto}
+.svtr th.v,.svtr td.v{text-align:center;white-space:nowrap}.svtr th.dl,.svtr td.dl{text-align:right;white-space:nowrap}
+.svtr td.q{min-width:200px}.svtr td.v.lo b{color:var(--bad)}.svbar i{display:block;height:100%;background:var(--brand);border-radius:99px}
 .svnotes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .svnote{background:var(--shell);border-radius:16px;padding:16px;min-width:0}
 .svnote h4{font-size:13px;margin-bottom:2px}.svnote small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:8px}
@@ -475,6 +508,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
   <aside>
     <div class="logo"><div class="logo-mark" id="logoMark">C</div><div><b id="brandName">Instructor</b><small>강사 안내 대시보드</small></div></div>
     <nav id="nav"></nav>
+    <div class="vtag" id="vtag" hidden></div>
   </aside>
   <main>
     <div class="top">
@@ -494,6 +528,7 @@ i.ev{width:6px;height:6px;border-radius:50%;display:block}
     </div>
 
     <div class="view on" id="v-overview">
+    <section class="card recent" id="recent" hidden></section>
     <section id="overview" class="grid kpis"></section>
 
     <section class="grid row2">
@@ -633,6 +668,7 @@ const DATA = /*DATA_START*/{
   course:"관리사무직 AI 역량 강화 교육",
   courseSub:"2026.12.09 – 12.10 · 1차수 · 본사 연수원",
   updated:"2026.11.27 14:20 업데이트",
+  pluginVersion:"0.8.0",
   kpis:[
     {icon:"📅", label:"교육일까지", value:"D-12", unit:"2026.12.09 (수)"},
     {icon:"📍", label:"장소 · 방식", value:"본사 연수원", unit:"3층 대강당"},
@@ -911,7 +947,7 @@ async function setStatus(id,k,memo){
   const cur=T().find(t=>t.id===id);if(!cur)return;
   memo=String(memo||'').trim().slice(0,100);
   if(cur.st===k&&(cur.memo||'')===memo)return;
-  const v={st:k};
+  const v={st:k,at:Date.now()};
   if(memo)v.memo=memo;
   OV.tasks[id]=v;refresh();
   if(DBH){try{await DBH.doc('tasks/'+id).set(v)}catch(e){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}}else localSave();
@@ -974,7 +1010,7 @@ $('evCancel').onclick=()=>{$('evModal').hidden=true};
 $('evModal').addEventListener('click',e=>{if(e.target.id==='evModal')$('evModal').hidden=true});
 $('evForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target;
-  const ev={date:f.date.value,type:f.type.value,time:f.time.value.trim(),title:f.title.value.trim(),desc:f.desc.value.trim()};
+  const ev={date:f.date.value,type:f.type.value,time:f.time.value.trim(),title:f.title.value.trim(),desc:f.desc.value.trim(),at:Date.now()};
   if(!ev.date||!ev.title)return;
   $('evModal').hidden=true;sel=ev.date;view=parse(ev.date);view.setDate(1);
   if(DBH){try{await DBH.collection('events').add(ev)}catch(err){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}}
@@ -986,14 +1022,36 @@ async function delEv(id){
 }
 
 /* ===== 화면 갱신 / 권한 ===== */
-function refresh(){fitLogo();renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees();if(typeof renderSurvey==='function')renderSurvey()}
+function refresh(){fitLogo();renderTasks();renderCal();applyRole();renderPeople();renderDay(CURDAY);renderRes();updateBadges();if(typeof renderTrainees==='function')renderTrainees();if(typeof renderSurvey==='function')renderSurvey();if(typeof renderRecent==='function')renderRecent()}
+function recentItems(){
+  const out=[],now=Date.now(),yr=new Date().getFullYear();
+  noteItems().forEach(n=>{
+    let at=n.at||0;
+    if(!at&&n.d){const m=String(n.d).match(/(\d{1,2})\.(\d{1,2})/);if(m){at=new Date(yr,+m[1]-1,+m[2]).getTime();if(at>now)at=new Date(yr-1,+m[1]-1,+m[2]).getTime()}}
+    if(at)out.push({at,k:'공지',ic:'📣',t:n.t,tab:'notice'});
+  });
+  Object.values(OV.events||{}).forEach(e=>{if(e.at)out.push({at:e.at,k:'일정',ic:'📅',t:`${e.title} (${fmt(e.date)})`,tab:'checklist'})});
+  Object.entries(OV.tasks||{}).forEach(([id,v])=>{if(v&&v.at){const tk=T().find(x=>x.id===id);if(tk)out.push({at:v.at,k:'준비',ic:'✅',t:`${tk.n} → ${(stMap[v.st]||stMap.todo)[0]}`,tab:'checklist'})}});
+  [['files','자료','🗂️'],['links','링크','🔗']].forEach(([kind,k,ic])=>resItems(kind).forEach(it=>{if(it.custom&&it.at)out.push({at:it.at,k,ic,t:it.n,tab:kind})}));
+  return out.filter(x=>x.at>now-30*864e5).sort((a,b)=>b.at-a.at).slice(0,3);
+}
+function renderRecent(){
+  const el=$('recent');if(!el)return;
+  const items=recentItems();
+  if(!items.length){el.hidden=true;el.innerHTML='';return}
+  const lab=at=>{const dd=Math.floor((Date.now()-at)/864e5);if(dd<=0)return '오늘';if(dd<7)return `${dd}일 전`;const x=new Date(at);return `${pad(x.getMonth()+1)}.${pad(x.getDate())}`};
+  el.hidden=false;
+  el.innerHTML=`<div class="rh"><h2>🔔 최근 변경</h2><small>최근 30일 · 누르면 해당 탭으로 이동</small></div>`+items.map(x=>`<button type="button" class="rc" data-tab="${x.tab}"><span class="ri">${x.ic}</span><span class="rk">${x.k}</span><b>${esc(x.t)}</b><span class="rd">${lab(x.at)}</span></button>`).join('');
+}
+$('recent').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){show(b.dataset.tab);window.scrollTo(0,0)}});
 function applyRole(){
-  $('calAdd').hidden=!ADMIN;$('adminChip').hidden=!ADMIN;$('addFile').hidden=!ADMIN;$('addLink').hidden=!ADMIN;$('addNote').hidden=!ADMIN;$('addPerson').hidden=!ADMIN;$('shareBtn').hidden=!ADMIN;$('lgctl').hidden=!(ADMIN&&D.brand.logo);
+  $('calAdd').hidden=!ADMIN;$('adminChip').hidden=!ADMIN;$('addFile').hidden=!ADMIN;$('addLink').hidden=!ADMIN;$('addNote').hidden=!ADMIN;$('addPerson').hidden=!ADMIN;
+  {const vt=$('vtag');if(vt){vt.hidden=!ADMIN;vt.textContent='대시보드 v'+(D.pluginVersion||'(구버전)');vt.title='이 대시보드를 만든 플러그인 버전입니다. 최신 버전으로 올리려면 Claude에서 /teacherboard-update 를 입력하세요.'}}$('shareBtn').hidden=!ADMIN;$('lgctl').hidden=!(ADMIN&&D.brand.logo);
   document.querySelectorAll('#prevBar button[data-r]').forEach(b=>b.classList.toggle('on',(b.dataset.r==='admin')===ADMIN));
   document.querySelectorAll('#prevBar button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===(D.scheduleMode||'timetable')));
 }
 function subscribe(db){
-  db.collection('settings').onSnapshot(s=>{OV.settings={};s.docs.forEach(d=>{const v=d.data();if(v&&d.id==='logo')OV.settings.logoScale=Math.min(1.6,Math.max(0.6,+v.scale||1))});fitLogo()},()=>{});
+  db.collection('settings').onSnapshot(s=>{OV.settings={};s.docs.forEach(d=>{const v=d.data();if(v&&d.id==='logo')OV.settings.logoScale=Math.min(1.6,Math.max(0.6,+v.scale||1));if(v&&d.id==='survey')OV.settings.survey=cleanRef(v)});fitLogo();if(typeof renderSurvey==='function')renderSurvey()},()=>{});
   db.collection('survey').onSnapshot(s=>{OV.surveys={};s.docs.forEach(d=>{const v=d.data();if(v)OV.surveys[d.id]=cleanSurvey(v)});refresh()},()=>{});
   db.collection('folders').onSnapshot(s=>{OV.folders={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)OV.folders[d.id]={name:String(v.name).slice(0,40),dates:String(v.dates||'').slice(0,40),at:+v.at||0,hidden:!!v.hidden}});refresh()},()=>{});
   db.collection('acks').onSnapshot(s=>{OV.acks={};s.docs.forEach(d=>{const v=d.data();if(v){const o={};Object.entries(v).forEach(([k,x])=>{if(typeof x==='number')o[k]=x});OV.acks[d.id]=o}});refresh()},()=>{});
@@ -1006,8 +1064,8 @@ function subscribe(db){
       OV[k][d.id]={kind:v.kind==='link'?'link':'file',n:String(v.n).slice(0,80),m:String(v.m||'').slice(0,60),desc:String(v.desc||'').slice(0,80),url,ext:String(v.ext||'').slice(0,5),filename:String(v.filename||'').slice(0,120),session:String(v.session||'').slice(0,60),at:+v.at||0}});
     refresh()},()=>{}));
   db.collection('roster').onSnapshot(s=>{OV.rosters={};s.docs.forEach(d=>{const v=d.data();if(v&&v.total!==undefined)OV.rosters[d.id]=v});refresh()},()=>{});
-  db.collection('tasks').onSnapshot(s=>{OV.tasks={};s.docs.forEach(d=>{const v=d.data();if(v&&stMap[v.st])OV.tasks[d.id]={st:v.st,p:Math.max(0,Math.min(100,+v.p||0)),memo:String(v.memo||'').slice(0,120)}});refresh()},()=>{});
-  db.collection('events').onSnapshot(s=>{OV.events={};s.docs.forEach(d=>{const v=d.data();if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.title)OV.events[d.id]={date:v.date,type:TYPE[v.type]&&v.type!=='class'?v.type:'etc',time:String(v.time||''),title:String(v.title),desc:String(v.desc||'')}});refresh()},()=>{});
+  db.collection('tasks').onSnapshot(s=>{OV.tasks={};s.docs.forEach(d=>{const v=d.data();if(v&&stMap[v.st])OV.tasks[d.id]={st:v.st,p:Math.max(0,Math.min(100,+v.p||0)),memo:String(v.memo||'').slice(0,120),at:+v.at||0}});refresh()},()=>{});
+  db.collection('events').onSnapshot(s=>{OV.events={};s.docs.forEach(d=>{const v=d.data();if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.title)OV.events[d.id]={date:v.date,type:TYPE[v.type]&&v.type!=='class'?v.type:'etc',time:String(v.time||''),title:String(v.title),desc:String(v.desc||''),at:+v.at||0}});refresh()},()=>{});
 }
 renderTasks();renderCal();applyRole();
 (async()=>{
@@ -1290,16 +1348,57 @@ function svDeltaChip(dl){
   const v=r2(dl.v),cls=v>0?'up':v<0?'down':'flat',ar=v>0?'▲':v<0?'▼':'–';
   return `<b class="${cls}">${ar} ${f2(Math.abs(v))}${dl.unit?`<i>${dl.unit}</i>`:''}</b>`;
 }
-function svChart(ds){
+function cleanRef(v){const n=x=>{x=+x;return isFinite(x)&&x>0&&x<=10?x:0};return {target:n(v.target),tscale:Math.min(10,Math.max(2,Math.round(+v.tscale)||5)),bl:String(v.bl||'').slice(0,20),bs:n(v.bs)}}
+function svRef(){
+  const r=(OV.settings||{}).survey||{},sc=r.tscale||5;
+  return {has:r.target>0,tp:r.target>0?r.target/sc*100:0,target:r.target||0,hasB:r.bs>0,bp:r.bs>0?r.bs/sc*100:0,bl:r.bl||'비교 기준',bs:r.bs||0};
+}
+function svGoalLines(ref,curP,sc,same){
+  const dv=p=>(same?p*sc/100:p/20);let h='';
+  if(ref.has){const dd=r2(dv(curP)-dv(ref.tp)),ok=dd>=0;h+=`<span class="svgoal ${ok?'ok':'no'}">🎯 목표 ${f2(dv(ref.tp))} ${ok?'달성':'미달'} (${dd>=0?'+':'−'}${f2(Math.abs(dd))})</span>`}
+  if(ref.hasB){const dd=r2(dv(curP)-dv(ref.bp));h+=`<span class="svgoal base">↔ ${esc(ref.bl)} ${f2(dv(ref.bp))} 대비 ${dd>=0?'▲':'▼'} ${f2(Math.abs(dd))}</span>`}
+  return h?`<div class="svgoals">${h}</div>`:'';
+}
+function svRefEditor(sc){
+  const r=(OV.settings||{}).survey||{},cv=x=>x?+(x/(r.tscale||5)*sc).toFixed(2):'';
+  return `<div class="svref"><b>🎯 기준선 <small>운영진만 수정 · 강사에게는 결과만 보입니다</small></b><div class="svrf"><label>목표 점수<input id="svTgt" type="number" step="0.01" min="0" max="${sc}" value="${cv(r.target)}" placeholder="예) 4.5"><span>/ ${sc}</span></label><label>비교 기준<input id="svBl" maxlength="20" value="${esc(r.bl||'')}" placeholder="예) 작년 동일 과정"><input id="svBs" type="number" step="0.01" min="0" max="${sc}" value="${cv(r.bs)}" placeholder="점수"></label><button type="button" class="btn line sm" id="svRefSave">저장</button></div><small class="svrn">비워 두면 표시하지 않습니다. 비교 기준은 다른 과정이나 작년 값을 직접 입력하는 칸입니다.</small></div>`;
+}
+function bindSvRef(sc){
+  const b=$('svRefSave');if(!b)return;
+  b.onclick=async()=>{
+    const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?Math.min(sc,Math.round(v*100)/100):0};
+    const v={target:num('svTgt'),tscale:sc,bl:$('svBl').value.trim().slice(0,20),bs:num('svBs')};
+    if(v.bs&&!v.bl)v.bl='비교 기준';
+    OV.settings=OV.settings||{};OV.settings.survey=v;
+    try{if(DBH)await DBH.doc('settings/survey').set(v);else localSave();toast('기준선을 저장했습니다.')}catch(e){toast('저장하지 못했습니다. 편집 권한을 확인해 주세요.')}
+    renderSurvey();
+  };
+}
+function svTrend(ds){
+  const same=ds.every(x=>x.s.scale===ds[0].s.scale),sc=ds[0].s.scale,ref=svRef();
+  const key=t=>String(t).toLowerCase().replace(/^\s*(?:q\s*)?\d+\s*[.)\-:]\s*/,'').replace(/[\s·.,:;()\[\]\-_\/?!]/g,'');
+  const map=new Map();
+  ds.forEach((x,i)=>x.s.questions.forEach(q=>{const k=key(q.title)||q.title;let r=map.get(k);if(!r){r={t:q.title,v:ds.map(()=>null)};map.set(k,r)}r.v[i]=same?q.mean:q.mean/x.s.scale*5}));
+  const u=same?sc:5,tgt=ref.has?ref.tp*u/100:0;
+  const body=[...map.values()].map(r=>{
+    const idx=r.v.map((v,i)=>v==null?-1:i).filter(i=>i>=0);
+    const dl=idx.length>=2?svDeltaChip({v:r.v[idx[idx.length-1]]-r.v[idx[idx.length-2]],unit:''}):'–';
+    return `<tr><td class="q">${esc(r.t)}</td>${r.v.map(v=>`<td class="v ${v!=null&&tgt&&v<tgt?'lo':''}">${v==null?'–':`<b>${f2(v)}</b>`}</td>`).join('')}<td class="dl">${dl}</td></tr>`;
+  }).join('');
+  return `<div class="svtrend"><div class="svct">문항별 추이 <small>${same?`${sc}점 만점`:'차수별 척도가 달라 5점으로 환산'} · 변화는 마지막 두 차수 기준</small></div><div class="svscroll"><table class="svt svtr"><thead><tr><th>문항</th>${ds.map(x=>`<th class="v">${esc(x.f.name)}</th>`).join('')}<th class="dl">변화</th></tr></thead><tbody>${body}</tbody></table></div>${tgt?`<p class="svlegend">빨간 숫자 = 목표 ${f2(tgt)} 미만</p>`:''}</div>`;
+}
+function svChart(ds,ref){ref=ref||svRef();
   const W=640,H=230,L=34,R=26,T=34,B=44;
   const vals=ds.map(x=>svPct(x.s)),same=ds.every(x=>x.s.scale===ds[0].s.scale),sc=ds[0].s.scale;
-  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(4,(hi-lo)*0.5);lo=Math.max(0,lo-pad);hi=Math.min(100,hi+pad);if(hi-lo<12){hi=Math.min(100,lo+12);lo=Math.max(0,hi-12)}
+  const rp=[...(ref.has?[ref.tp]:[]),...(ref.hasB?[ref.bp]:[])];let lo=Math.min(...vals,...rp),hi=Math.max(...vals,...rp);const pad=Math.max(4,(hi-lo)*0.5);lo=Math.max(0,lo-pad);hi=Math.min(100,hi+pad);if(hi-lo<12){hi=Math.min(100,lo+12);lo=Math.max(0,hi-12)}
   const X=i=>ds.length===1?W/2:L+(W-L-R)*i/(ds.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line class="svc-grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="svc-y" x="${L-8}" y="${y+3}">${same?(v*sc/100).toFixed(1):Math.round(v)}</text>`}
+  const rl=(p,cls,txt)=>{const y=Y(p);return `<line class="svc-ref ${cls}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="svc-rl ${cls}" x="${W-R}" y="${y-5}">${esc(txt)}</text>`};
+  const refs=(ref.has?rl(ref.tp,'tg',`목표 ${f2(same?ref.tp*sc/100:ref.tp/20)}`):'')+(ref.hasB?rl(ref.bp,'bs',`${ref.bl} ${f2(same?ref.bp*sc/100:ref.bp/20)}`):'');
   const pts=ds.map((x,i)=>`${X(i)},${Y(svPct(x.s))}`).join(' ');
   const line=ds.length>1?`<polyline class="svc-line" points="${pts}"/>`:'';
   const dots=ds.map((x,i)=>`<circle class="svc-dot" cx="${X(i)}" cy="${Y(svPct(x.s))}" r="5.5"/><text class="svc-val" x="${X(i)}" y="${Y(svPct(x.s))-12}">${f2(x.s.overall.mean)}</text><text class="svc-x" x="${X(i)}" y="${H-16}">${esc(x.f.name)}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="차수별 종합 만족도 추이">${g}${line}${dots}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="차수별 종합 만족도 추이">${g}${refs}${line}${dots}</svg>`;
 }
 function renderSurvey(){
   const body=$('svBody'),acts=$('svActs');if(!body)return;
@@ -1321,15 +1420,16 @@ function svOverview(fl){
     const sameScale=ds.every(x=>x.s.scale===ds[0].s.scale),totalN=ds.reduce((a,x)=>a+(x.s.n||0),0)||ds.length;
     const wsum=ds.reduce((a,x)=>a+(sameScale?x.s.overall.mean:svPct(x.s))*((x.s.n||1)),0)/ds.reduce((a,x)=>a+(x.s.n||1),0);
     const stat=sameScale?`${f2(wsum)}<span>/ ${ds[0].s.scale}</span>`:`${f2(wsum)}<span>/ 100 (환산)</span>`;
+    const ref=svRef(),sc0=ds[0].s.scale,goalHtml=svGoalLines(ref,sameScale?wsum/sc0*100:wsum,sameScale?sc0:5,sameScale);
     const chips=ds.slice(1).map((x,i)=>`<span class="svdelta">${esc(ds[i].f.name)} → ${esc(x.f.name)} ${svDeltaChip(svDelta(ds[i].s,x.s))}</span>`).join('');
-    top=`<div class="svtop"><div class="svstat"><small>종합 만족도 (전체 평균)</small><div class="v">${stat}</div><small>응답 ${totalN}명 · ${ds.length}개 차수</small></div><div class="svchart"><div class="svct">종합 만족도 추이</div>${svChart(ds)}${chips?`<div class="svdeltas">${chips}</div>`:''}</div></div>`;
+    top=`<div class="svtop"><div class="svstat"><small>종합 만족도 (전체 평균)</small><div class="v">${stat}</div><small>응답 ${totalN}명 · ${ds.length}개 차수</small>${goalHtml}</div><div class="svchart"><div class="svct">종합 만족도 추이</div>${svChart(ds,ref)}${chips?`<div class="svdeltas">${chips}</div>`:''}</div></div>`;
   }
   const cards=all.map((x,i)=>{
     const prev=all.slice(0,i).reverse().find(y=>svHas(y.s));
     const has=svHas(x.s);
-    return `<button type="button" class="svcard" data-sv="${esc(x.f.id)}"><div class="svc-h"><b>${esc(x.f.name)}</b><small>${esc(x.f.dates||'')}</small></div>${has?`<div class="svc-m"><span class="big">${f2(x.s.overall.mean)}</span><span class="of">/ ${x.s.scale}</span>${prev&&svHas(x.s)?svDeltaChip(svDelta(prev.s,x.s)):''}</div><div class="svc-s">응답 ${x.s.n}명 · 문항 ${x.s.questions.length}개</div>`:`<div class="svc-empty">${ADMIN?'＋ 만족도 올리기':'아직 등록되지 않았습니다'}</div>`}</button>`;
+    return `<button type="button" class="svcard" data-sv="${esc(x.f.id)}"><div class="svc-h"><b>${esc(x.f.name)}</b><small>${esc(x.f.dates||'')}</small></div>${has?`<div class="svc-m"><span class="big">${f2(x.s.overall.mean)}</span><span class="of">/ ${x.s.scale}</span>${prev&&svHas(x.s)?svDeltaChip(svDelta(prev.s,x.s)):''}${(()=>{const r=svRef();if(!r.has)return "";const ok=x.s.overall.mean>=r.tp*x.s.scale/100;return `<span class="gchip ${ok?"ok":"no"}">${ok?"목표 달성":"목표 미달"}</span>`})()}</div><div class="svc-s">응답 ${x.s.n}명 · 문항 ${x.s.questions.length}개</div>`:`<div class="svc-empty">${ADMIN?'＋ 만족도 올리기':'아직 등록되지 않았습니다'}</div>`}</button>`;
   }).join('');
-  body.innerHTML=`${top}<div class="svcards">${cards}</div>`;
+  body.innerHTML=`${top}${ADMIN&&ds.length?svRefEditor(ds[0].s.scale):''}${ds.length>1?svTrend(ds):''}<div class="svcards">${cards}</div>`;bindSvRef(ds.length?ds[0].s.scale:5);
   body.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{SVSEL=b.dataset.sv;renderSurvey();window.scrollTo(0,0)});
 }
 function svDetail(id,multi,fl){
@@ -1342,11 +1442,11 @@ function svDetail(id,multi,fl){
       ?`<div class="drop" id="svdrop"><div class="dico">📈</div><h3>${multi?`<b>${esc(f.name)}</b> `:''}만족도 데이터를 올려주세요</h3><p>설문 응답 원본(엑셀 or CSV 등)을 그대로 올리면,<br>AI가 점수 문항을 찾아 문항별 평균을 계산합니다.</p><p class="dgap">글로 쓴 주관식 답변은 자동으로 제외되고, 숫자로 된 문항만 분석됩니다.</p><button class="btn brand" id="svPick">엑셀 파일 추가하기</button><small>.xlsx · .xls · .csv 파일을 이 영역에 끌어다 놓아도 됩니다</small></div>`
       :`<div class="drop"><div class="dico">📊</div><h3>아직 등록된 만족도가 없습니다</h3></div>`;
   }else{
-    $('svTag').textContent=`응답 ${s.n}명`;
+    $('svTag').textContent=`응답 ${s.n}명`;const ref=svRef();
     const sc=s.scale;
     const tiles=`<div class="trsum"><div class="trs"><small>${esc(s.overall.label||'종합 만족도')}</small><div class="v">${f2(s.overall.mean)}<span>/ ${sc}</span></div></div><div class="trs"><small>응답 수</small><div class="v">${s.n}<span>명</span></div></div><div class="trs"><small>분석 문항</small><div class="v">${s.questions.length}<span>개</span></div></div></div>`;
-    const rows=s.questions.map(q=>{const dist=q.dist&&q.dist.length?q.dist.map((c,i)=>`${i+1}점 ${c}명`).join(' · '):'';return `<tr title="${esc(dist)}"><td>${esc(q.title)}</td><td class="svm"><div class="svbar"><i style="width:${Math.min(100,q.mean/sc*100)}%"></i></div></td><td class="svn"><b>${f2(q.mean)}</b></td><td class="svn muted">${q.n}명</td></tr>`}).join('');
-    h+=`${tiles}<table class="svt"><thead><tr><th>문항</th><th></th><th>평균 (${sc}점 만점)</th><th>응답</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const rows=s.questions.map(q=>{const dist=q.dist&&q.dist.length?q.dist.map((c,i)=>`${i+1}점 ${c}명`).join(' · '):'';return `<tr title="${esc(dist)}"><td>${esc(q.title)}</td><td class="svm"><div class="svbar"><i style="width:${Math.min(100,q.mean/sc*100)}%"></i>${ref.has?`<u style="left:${ref.tp}%"></u>`:''}</div></td><td class="svn ${ref.has&&q.mean<ref.tp*sc/100?'lo':''}"><b>${f2(q.mean)}</b></td><td class="svn muted">${q.n}명</td></tr>`}).join('');
+    h+=`${tiles}<table class="svt"><thead><tr><th>문항</th><th></th><th>평균 (${sc}점 만점)</th><th>응답</th></tr></thead><tbody>${rows}</tbody></table>${ref.has?`<p class="svlegend">검은 눈금 = 목표 ${f2(ref.tp*sc/100)} · 빨간 숫자 = 목표 미만</p>`:''}${svGoalLines(ref,svPct(s),sc,true)}${ADMIN&&!multi?svRefEditor(sc):''}`;
     if(ADMIN){
       h+=`<p class="trnote">원본 응답은 저장하지 않고 집계 결과(문항별 평균·점수 분포)만 보관합니다. 강사에게는 이 표만 보이고 원본은 볼 수 없습니다.${s.fileName?` (분석한 파일: ${esc(s.fileName)})`:''}</p>`;
       acts.innerHTML='<button class="btn line sm" id="svRe">다른 파일로 다시 분석</button><button class="btn line sm" id="svClear">초기화</button>';
@@ -1361,6 +1461,7 @@ function svDetail(id,multi,fl){
     h+=`<div class="svnotes">${box('memo','주관식 의견 정리','운영진 메모 · 강사에게도 보입니다',memo,'예) 강의 내용은 만족도가 높았고, 실습 시간이 부족하다는 의견이 여러 건 있었음')}${box('fb','운영진 요청사항','강사님께 전달하는 피드백',fb,'예) 다음 차수에는 실습 시간을 30분 늘려 주세요')}</div>${ADMIN?'<div class="svsave"><button type="button" class="btn brand sm" id="svSaveNotes">메모·요청사항 저장</button></div>':''}`;
   }
   body.innerHTML=h;
+  bindSvRef(has?s.scale:5);
   body.querySelectorAll('[data-sv="back"]').forEach(b=>b.onclick=()=>{SVSEL=null;renderSurvey();window.scrollTo(0,0)});
   const pk=$('svPick');if(pk)pk.onclick=()=>$('svFile').click();
   const re=$('svRe');if(re)re.onclick=()=>$('svFile').click();
