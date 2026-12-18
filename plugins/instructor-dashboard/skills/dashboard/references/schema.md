@@ -23,7 +23,7 @@
 
 `scheduleMode` 는 `"timetable"`(기본) 또는 `"curriculum"` 입니다. 고객사 자료에 **시각(09:00 등)이 있으면 시간표형, 시각 없이 주제·시수 위주면 커리큘럼형**을 고르세요.
 
-`days[]` (공통, 최소 1개): `{ tab, date, iso, slots, session }` — 여러 차수 과정이면 `session`(차수 id)에 이 날이 어느 차수인지 씁니다. 쓰지 않으면 `sessions[].dates` 의 날짜 범위로 자동 판단합니다. 운영진은 대시보드에서 차수별로 일정을 직접 추가할 수도 있습니다(아래 저장소 표의 `schedule`).
+`days[]` (공통, 최소 1개): `{ tab, date, iso, slots, session }` — 여러 차수 과정이면 `session`(차수 id)에 이 날이 어느 차수인지 씁니다. 쓰지 않으면 `sessions[].dates` 의 날짜 범위로 자동 판단합니다.
 - `iso` 필수. `tab`("Day 1")과 `date`("12.09 (수)")는 없으면 자동 생성.
 
 **시간표형** `days[].slots[]` (필수): `{ t: "10:30 – 12:00", n: "제목", s: "부제(선택)", p: "라벨(선택, 예: 강사 세션·고객사·준비)", me: true|false, brk: true|false }`
@@ -93,7 +93,6 @@
 |---|---|
 | `tasks/{id}` | `{ st, memo }` 상태·메모 (data.json 의 값을 덮어씀) |
 | `events/{자동id}` | 운영진이 추가한 일정 |
-| `schedule/{자동id}` | 운영진이 화면에서 추가한 교육 일정(시간표 항목 또는 커리큘럼 모듈). `session`(차수 id), `iso`(날짜), `kind`(slot·module) 등 |
 | `files/{자동id}`, `links/{자동id}` | 운영진이 추가한 자료·링크 (`session` 에 폴더 id) |
 | `folders/{자동id}` | 운영진이 만든 차수 폴더 (기본 폴더를 고치거나 지우면 `folders/s1` 처럼 같은 id 로 저장됨) |
 | `notes/{자동id}` | 운영진이 올린 공지 |
